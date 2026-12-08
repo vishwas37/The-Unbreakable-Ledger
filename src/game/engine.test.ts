@@ -175,3 +175,24 @@ test('persistence round-trip preserves Act, Danger Level, and Core Clues', () =>
   assert.deepEqual(restored.coreClues, ['glitch-37s', 'bescom-trail']);
   assert.equal(deserializeState('{bad json'), null);
 });
+
+test('interactive board actions directly unlock clues, flip rural keys, and trigger The Crimson Wall', async () => {
+  const { unlockInteractiveClue } = await import('./engine');
+  let state = createInitialState();
+  state = unlockInteractiveClue(state, 'glitch-37s');
+  assert.deepEqual(state.coreClues, ['glitch-37s']);
+  state = unlockInteractiveClue(state, 'bescom-trail', {
+    ananyaStatus: 'channapatna_safe',
+    advanceToAct: 3,
+  });
+  state = unlockInteractiveClue(state, 'dark-mirror', { advanceToAct: 4 });
+  state = unlockInteractiveClue(state, 'rural-keys', { flipNodeId: 19 });
+  state = unlockInteractiveClue(state, 'rural-keys', {
+    flipNodeId: 24,
+    captivesStatus: 'secured',
+    blockLocked: true,
+  });
+  assert.equal(state.coreClues.length, 4);
+  assert.equal(countHonestNodes(state.nodes), 22);
+  assert.equal(state.ending, 'TRUE_ENDING');
+});

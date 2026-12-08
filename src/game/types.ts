@@ -141,6 +141,9 @@ export interface TurnEntry {
   honestNodes: number;
   location: string;
   evidenceNames: string[];
+  speaker?: string;
+  quote?: string;
+  nextHint?: string;
   paragraphs: string[];
   terminalOutput?: string;
   choices: TurnChoice[];
@@ -164,6 +167,9 @@ export interface GmTurnPayload {
   locationId?: string;
   act?: ActNumber;
   chapter?: number;
+  speaker?: string;
+  quote?: string;
+  nextHint?: string;
   paragraphs: string[];
   terminalOutput?: string | null;
   choices: TurnChoice[];

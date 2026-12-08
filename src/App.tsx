@@ -4,18 +4,18 @@ import {
   countHonestNodes,
   createInitialState,
   deserializeState,
-  executeLocalTerminalCommand,
   formatClock,
   formatShortClock,
   formatSimpleTime,
   serializeState,
   STORAGE_KEY,
+  unlockInteractiveClue,
 } from './game/engine';
-import type { AppScreenState, GameState, GmTurnPayload } from './game/types';
+import type { ActNumber, AppScreenState, CoreClueId, GameState, GmTurnPayload } from './game/types';
 import { TitleScreen } from './components/TitleScreen';
 import { TopHud } from './components/TopHud';
+import { InteractiveStage } from './components/InteractiveStage';
 import { NarrativeFeed } from './components/NarrativeFeed';
-import { SystemsSidebar, type InspectorTab } from './components/SystemsSidebar';
 import { EndingModal, PauseModal } from './components/GameModals';
 import { ScriptReaderModal } from './components/ScriptReaderModal';
 import { soundFx } from './utils/audio';
@@ -45,8 +45,7 @@ export default function App() {
   });
 
   const [showScriptReader, setShowScriptReader] = useState(false);
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('dossier');
-  const [mobileView, setMobileView] = useState<'story' | 'inspector'>('story');
+  const [mobileView, setMobileView] = useState<'board' | 'story'>('board');
   const [draftInput, setDraftInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -74,7 +73,7 @@ export default function App() {
     if (state.ending && screen === 'playing') {
       const timer = window.setTimeout(() => {
         setScreen('gameover');
-      }, 450);
+      }, 350);
       return () => window.clearTimeout(timer);
     }
   }, [state.ending, screen]);
@@ -122,8 +121,7 @@ export default function App() {
     setDraftInput('');
     setErrorMessage(null);
     setLastSubmittedAction(null);
-    setInspectorTab('dossier');
-    setMobileView('story');
+    setMobileView('board');
     document.body.dataset.state = 'playing';
     setScreen('playing');
     soundFx.playTurnReveal();
@@ -142,69 +140,34 @@ export default function App() {
     }
   }, [savedSnapshot, handleStartNew]);
 
-  const handleRunTerminalCommand = useCallback(
-    (rawCmd: string) => {
-      const clean = rawCmd.trim();
-      if (!clean) return;
-      if (clean.toLowerCase() === 'clear' || clean.toLowerCase() === '/clear') {
-        setState((prev) => ({ ...prev, terminalHistory: [] }));
-        return;
+  const handleUnlockInteractiveClue = useCallback(
+    (
+      clueId: CoreClueId,
+      options?: {
+        flipNodeId?: number;
+        advanceToAct?: ActNumber;
+        ananyaStatus?: GameState['ananyaStatus'];
+        captivesStatus?: GameState['captivesStatus'];
+        blockLocked?: boolean;
       }
-      soundFx.playKeyClick();
-      const result = executeLocalTerminalCommand(clean, state);
-      setState((prev) => {
-        const nextCoreClues =
-          result.unlockClue && !prev.coreClues.includes(result.unlockClue)
-            ? [...prev.coreClues, result.unlockClue]
-            : prev.coreClues;
-        return {
-          ...prev,
-          coreClues: nextCoreClues,
-          patternUnlocked: Boolean(prev.patternUnlocked || result.unlockPattern),
-          manifestUnlocked: Boolean(prev.manifestUnlocked || result.unlockManifest),
-          terminalHistory: [
-            ...prev.terminalHistory,
-            {
-              id: `term-${Date.now()}-${prev.terminalHistory.length}`,
-              command: clean.replace(/^\//, ''),
-              timestamp: formatSimpleTime(prev.elapsedMinutes),
-              output: result.output,
-              isError: result.isError,
-            },
-          ],
-        };
-      });
-      setInspectorTab('terminal');
+    ) => {
+      soundFx.playTurnReveal();
+      setState((prev) => unlockInteractiveClue(prev, clueId, options));
     },
-    [state]
+    []
   );
-
-  const handleDraftAction = useCallback((text: string) => {
-    soundFx.playKeyClick();
-    setDraftInput(text);
-    setMobileView('story');
-    const el = document.getElementById('kavya-action-input');
-    if (el) el.focus();
-  }, []);
 
   const handleSubmitAction = useCallback(
     async (rawAction: string) => {
       const action = rawAction.trim();
       if (!action || isSubmitting || state.ending) return;
 
-      // Local forensic CLI commands starting with '/' execute immediately without consuming clock
-      if (action.startsWith('/')) {
-        handleRunTerminalCommand(action);
-        setDraftInput('');
-        setMobileView('inspector');
-        return;
-      }
-
       soundFx.playKeyClick();
       setIsSubmitting(true);
       setErrorMessage(null);
       setLastSubmittedAction(action);
       setDraftInput('');
+      setMobileView('story');
 
       try {
         const res = await fetch('/api/turn', {
@@ -240,7 +203,7 @@ export default function App() {
                 disposition: c.disposition,
               })),
             },
-            recentHistory: state.turns.slice(-8).map((t) => ({
+            recentHistory: state.turns.slice(-5).map((t) => ({
               playerAction: t.playerAction,
               location: t.location,
               clockDisplay: t.simpleTime,
@@ -255,14 +218,15 @@ export default function App() {
           throw new Error(data.error || `Request failed with status ${res.status}`);
         }
 
-        const nextState = applyGmResponse(state, action, data);
-        setState(nextState);
-
-        if (nextState.dangerLevel === 'HIGH' && state.dangerLevel !== 'HIGH') {
-          soundFx.playAlertSting();
-        } else {
-          soundFx.playTurnReveal();
-        }
+        setState((latest) => {
+          const nextState = applyGmResponse(latest, action, data);
+          if (nextState.dangerLevel === 'HIGH' && latest.dangerLevel !== 'HIGH') {
+            soundFx.playAlertSting();
+          } else {
+            soundFx.playTurnReveal();
+          }
+          return nextState;
+        });
       } catch (err: unknown) {
         const msg =
           err instanceof Error
@@ -273,7 +237,7 @@ export default function App() {
         setIsSubmitting(false);
       }
     },
-    [handleRunTerminalCommand, isSubmitting, state]
+    [isSubmitting, state]
   );
 
   const handleRetryLast = useCallback(() => {
@@ -315,33 +279,46 @@ export default function App() {
       <div className="flex shrink-0 border-b border-slate-800/90 bg-[#0B0E11] lg:hidden">
         <button
           type="button"
+          onClick={() => setMobileView('board')}
+          className={`flex-1 py-2.5 font-telemetry text-xs border-b-2 transition-colors cursor-pointer ${
+            mobileView === 'board'
+              ? 'border-emerald-500 text-slate-100 font-semibold'
+              : 'border-transparent text-slate-400'
+          }`}
+        >
+          Interactive Board ({state.coreClues.length}/4)
+        </button>
+        <button
+          type="button"
           onClick={() => setMobileView('story')}
-          className={`flex-1 py-2 font-telemetry text-xs border-b-2 transition-colors cursor-pointer ${
+          className={`flex-1 py-2.5 font-telemetry text-xs border-b-2 transition-colors cursor-pointer ${
             mobileView === 'story'
               ? 'border-emerald-500 text-slate-100 font-semibold'
               : 'border-transparent text-slate-400'
           }`}
         >
-          Investigation Log
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileView('inspector')}
-          className={`flex-1 py-2 font-telemetry text-xs border-b-2 transition-colors cursor-pointer ${
-            mobileView === 'inspector'
-              ? 'border-emerald-500 text-slate-100 font-semibold'
-              : 'border-transparent text-slate-400'
-          }`}
-        >
-          Systems ({countHonestNodes(state.nodes)}/42)
+          Scene &amp; Choices
         </button>
       </div>
 
-      {/* Main Split Workspace */}
+      {/* Clean 2-Column Workspace: Visual Interactive Board (Left) + Bite-Sized Scene & Choices (Right) */}
       <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <div
-          className={`min-h-0 min-w-0 w-full flex-1 flex-col ${
-            mobileView === 'story' ? 'flex' : 'hidden lg:flex'
+          className={`min-h-0 min-w-0 flex-1 flex-col ${
+            mobileView === 'board' ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
+          <InteractiveStage
+            state={state}
+            isSubmitting={isSubmitting}
+            onUnlockClue={handleUnlockInteractiveClue}
+            onTriggerAction={(a) => void handleSubmitAction(a)}
+          />
+        </div>
+
+        <div
+          className={`min-h-0 ${
+            mobileView === 'story' ? 'flex w-full lg:w-auto' : 'hidden lg:flex'
           }`}
         >
           <NarrativeFeed
@@ -353,21 +330,6 @@ export default function App() {
             errorMessage={errorMessage}
             onRetryLast={handleRetryLast}
             disabled={Boolean(state.ending)}
-          />
-        </div>
-
-        <div
-          className={`min-h-0 ${
-            mobileView === 'inspector' ? 'flex w-full lg:w-auto' : 'hidden lg:flex'
-          }`}
-        >
-          <SystemsSidebar
-            state={state}
-            activeTab={inspectorTab}
-            onSelectTab={setInspectorTab}
-            onDraftAction={handleDraftAction}
-            onRunTerminalCommand={handleRunTerminalCommand}
-            onClearTerminal={() => setState((prev) => ({ ...prev, terminalHistory: [] }))}
           />
         </div>
       </main>

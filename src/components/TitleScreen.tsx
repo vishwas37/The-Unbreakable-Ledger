@@ -110,26 +110,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </h1>
 
             <p className="font-telemetry text-xs sm:text-[13px] text-slate-400">
-              Simple + Kannada Edition <span aria-hidden="true">·</span> 4 Fast Acts{' '}
-              <span aria-hidden="true">·</span> 4 Core Clues <span aria-hidden="true">·</span>{' '}
-              11:15 PM to 09:00 AM
+              Interactive Bengaluru Detective Thriller <span aria-hidden="true">·</span> 4 Guided Steps
             </p>
           </div>
 
-          <div className="space-y-4 font-narrative text-[17px] leading-[1.7] text-slate-300 max-w-[54ch]">
-            <p>
-              Tonight along the Harohalli–Bidadi corridor, a twenty-two-year-old biotech intern
-              named Ananya has vanished—yet every Sakshi police screen in Nava-Sima glows a calm,
-              mathematical green.
-            </p>
-            <p className="text-slate-400 text-[15.5px]">
-              Play as Koramangala policy auditor Kavya. Cut through Bengaluru bureaucracy, follow
-              BESCOM streetlamps across wet kempu mannu, and wake rural hardware keys in Tumakuru
-              before the ₹9,500-crore bond is signed at Vidhana Soudha.
-            </p>
-          </div>
+          <p className="font-narrative text-[17.5px] leading-[1.68] text-slate-300 max-w-[46ch]">
+            Ananya vanished in Nava-Sima, yet every police screen glows green. Spot the 4 hidden
+            clues before 09:00 AM and turn Vidhana Soudha red.
+          </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-4 pt-1">
             {hasSavedCase ? (
               <>
                 <button
@@ -139,9 +129,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     e.currentTarget.blur();
                     onResumeSaved();
                   }}
-                  className="inline-flex items-center justify-center rounded-md bg-emerald-600 px-6 py-3 text-sm font-semibold text-[#06130E] hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center rounded-md bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-[#06130E] hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Resume Investigation
+                  Continue Case
                 </button>
                 <button
                   type="button"
@@ -151,7 +141,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   }}
                   className="inline-flex items-center justify-center rounded-md border border-slate-700 bg-transparent px-5 py-3 text-sm font-medium text-slate-200 hover:border-slate-500 hover:bg-slate-800/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Start Fresh Case
+                  New Game
                 </button>
               </>
             ) : (
@@ -162,9 +152,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   e.currentTarget.blur();
                   onStartNew();
                 }}
-                className="inline-flex items-center justify-center rounded-md bg-emerald-600 px-7 py-3.5 text-sm font-semibold text-[#06130E] hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center rounded-md bg-emerald-600 px-8 py-3.5 text-sm font-semibold text-[#06130E] hover:bg-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                Begin Investigation
+                Play Now
               </button>
             )}
 
@@ -176,7 +166,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               }}
               className="inline-flex items-center justify-center rounded-md border border-slate-800 bg-transparent px-4 py-3 text-sm font-medium text-slate-400 hover:border-slate-600 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              Read Script
+              Read Full Story
             </button>
           </div>
 

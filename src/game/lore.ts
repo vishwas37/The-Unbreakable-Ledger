@@ -379,36 +379,32 @@ export const OPENING_TURN: TurnEntry = {
   dangerLevel: 'LOW',
   cluesCount: 0,
   honestNodes: 20,
-  location: 'Sector 4 Command Post — ನವ-ಸೀಮ // NAVA-SIMA',
+  location: 'Sector 4 Post · ನವ-ಸೀಮ',
   evidenceNames: INITIAL_EVIDENCE.map((e) => e.title),
+  speaker: 'Sub-Inspector Raghav',
+  quote: '"Enu Kavya, you drove from Koramangala for a green board? Nodi—zero alerts. Hogli bidi, she probably took a cab."',
+  nextHint: 'Tap "Show Hidden Logs" on the Green Board to find the 37-second glitch.',
   paragraphs: [
-    'Rain drums hard against the frameless glass walls of the Sector 4 Command Post, carrying the sharp scent of wet kempu mannu from the farmland just outside Nava-Sima’s borders. Inside, six curved Sakshi safety monitors bathe the room in a calm, mathematical emerald glow—3,412 streetlamps online, zero acoustic alerts, and a ₹9,500-crore sovereign bond set to be signed at Vidhana Soudha by nine tomorrow morning.',
-    'Sub-Inspector Raghav takes a slow sip from a steel tumbler of lukewarm tea and nods toward the spotless green wall. "Enu Kavya, you drove all the way from Koramangala for a green board? Nodi—zero alerts. Ananya probably took a cab and her phone died. Hogli bidi, ellavu green ide." On the desk beside his elbow, the open Sakshi public audit port blinks quietly—and in your bag sits the note from Ananya’s roommate saying she left her asthma inhaler on her pillow.',
+    'Rain hits the glass walls of Sector 4. Six Sakshi safety monitors glow spotless green—even though Ananya vanished leaving her asthma inhaler on her pillow.',
   ],
-  terminalOutput: `ಸಾಕ್ಷಿ // SAKSHI LEDGER v4.2 — SECTOR 4 COMMAND POST
-ACTIVE ALERTS : 0  |  SENSORS: 3,412 ONLINE  |  QUORUM: 42/42 GREEN
-PUBLIC PORT   : READY (TRY FILTERING RAW STATUS_RESOLVED LOGS)`,
   choices: [
     {
       id: 'c1',
-      label: 'Step out into the rain toward Node 412 behind the blue tin barricades to inspect the kiosk glass',
+      label: 'Check Node 412 behind the blue tin barricades',
       category: 'Action / Investigate',
       timeHint: '+20m',
-      heatHint: 'LOW danger',
     },
     {
       id: 'c2',
-      label: 'Plug into Raghav’s audit port and pull raw STATUS_RESOLVED logs for the last hour',
+      label: 'Scan hidden STATUS_RESOLVED logs on the audit port',
       category: 'Tech / Audit',
       timeHint: '+15m',
-      heatHint: 'LOW danger',
     },
     {
       id: 'c3',
-      label: '"Raghav, hogli bidi green board—Ananya left her asthma inhaler on her pillow. Who signs Phase III barricade permits here?"',
+      label: '"Raghav, she left her inhaler. Something is wrong."',
       category: 'Talk / Kannada Charm',
       timeHint: '+15m',
-      heatHint: 'LOW danger',
     },
   ],
 };

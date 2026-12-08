@@ -23,7 +23,7 @@ import type {
 export const DEADLINE_MINUTES = 585; // Thu 11:15 PM -> Fri 09:00 AM = 9h 45m = 585 minutes
 export const QUORUM_TARGET = 22;
 export const HARD_FORK_THRESHOLD = 21;
-export const STORAGE_KEY = 'unbreakable_ledger_save_v3';
+export const STORAGE_KEY = 'unbreakable_ledger_save_v4';
 
 const VALID_CORE_CLUES = new Set<CoreClueId>([
   'glitch-37s',
@@ -421,10 +421,13 @@ export function applyGmResponse(
     honestNodes: honestCount,
     location: payload.location || prev.location,
     evidenceNames: nextEvidence.map((e) => e.title),
+    speaker: payload.speaker?.trim() || undefined,
+    quote: payload.quote?.trim() || undefined,
+    nextHint: payload.nextHint?.trim() || undefined,
     paragraphs:
       payload.paragraphs.length > 0
         ? payload.paragraphs
-        : ['Rain taps steadily against the glass corridor as you plan your next move.'],
+        : ['Rain taps against the glass corridor as you line up your next move.'],
     terminalOutput: payload.terminalOutput || undefined,
     choices: payload.choices.slice(0, 3),
     delta: {
@@ -472,6 +475,57 @@ export function applyGmResponse(
   return {
     ...nextState,
     ending: computedEnding,
+  };
+}
+
+export function unlockInteractiveClue(
+  prev: GameState,
+  clueId: CoreClueId,
+  options?: {
+    flipNodeId?: number;
+    advanceToAct?: ActNumber;
+    ananyaStatus?: GameState['ananyaStatus'];
+    captivesStatus?: GameState['captivesStatus'];
+    blockLocked?: boolean;
+  }
+): GameState {
+  const nextCoreClues = prev.coreClues.includes(clueId)
+    ? prev.coreClues
+    : [...prev.coreClues, clueId];
+
+  const nextNodes = options?.flipNodeId
+    ? prev.nodes.map((n) =>
+        n.id === options.flipNodeId && n.status === 'cloud_proxy'
+          ? { ...n, status: 'honest' as const, note: `${n.note} [LOCAL KEY ACTIVE]` }
+          : n
+      )
+    : prev.nodes;
+
+  const nextAct = options?.advanceToAct
+    ? (Math.max(prev.act, options.advanceToAct) as ActNumber)
+    : prev.act;
+
+  let nextCaptives = options?.captivesStatus ?? prev.captivesStatus;
+  const nextBlockLocked = Boolean(prev.blockLocked || options?.blockLocked);
+  if (nextBlockLocked && nextCaptives !== 'secured') {
+    nextCaptives = 'moved';
+  }
+
+  const nextState: GameState = {
+    ...prev,
+    coreClues: nextCoreClues,
+    nodes: nextNodes,
+    act: nextAct,
+    ananyaStatus: options?.ananyaStatus ?? prev.ananyaStatus,
+    captivesStatus: nextCaptives,
+    patternUnlocked: prev.patternUnlocked || clueId === 'glitch-37s',
+    manifestUnlocked: prev.manifestUnlocked || clueId === 'dark-mirror',
+    blockLocked: nextBlockLocked,
+  };
+
+  return {
+    ...nextState,
+    ending: evaluateEnding(nextState),
   };
 }
 

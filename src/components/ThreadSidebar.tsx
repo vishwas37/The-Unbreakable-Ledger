@@ -36,7 +36,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
           <div className="mt-1 flex items-center gap-2 text-[11.5px] text-zinc-400">
             <span className="font-telemetry text-zinc-300 tabular-nums">{state.clockLabel}</span>
             <span aria-hidden="true">·</span>
-            <span>Nava-Sima Case</span>
+            <span>Kavya’s Phone</span>
           </div>
         </div>
 

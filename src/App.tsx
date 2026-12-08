@@ -18,16 +18,29 @@ import { ThreadSidebar } from './components/ThreadSidebar';
 import { ChatView } from './components/ChatView';
 import { CaseDrawer } from './components/CaseDrawer';
 import { EndingSheet } from './components/EndingSheet';
+import { LockScreenIntro } from './components/LockScreenIntro';
 import { messengerAudio } from './utils/audio';
 
-function loadInitialState(): MessengerState {
-  if (typeof window === 'undefined') return createInitialMessengerState();
+function loadInitialState(): { state: MessengerState; isFresh: boolean } {
+  if (typeof window === 'undefined') {
+    return { state: createInitialMessengerState(), isFresh: true };
+  }
   const saved = deserializeMessengerState(window.localStorage.getItem(MESSENGER_STORAGE_KEY));
-  return saved ?? createInitialMessengerState();
+  if (saved) return { state: saved, isFresh: false };
+  return { state: createInitialMessengerState(), isFresh: true };
+}
+
+function shouldAutoStart(): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('autostart') === '1';
 }
 
 export default function App() {
-  const [state, setState] = useState<MessengerState>(() => loadInitialState());
+  const initial = loadInitialState();
+  const [state, setState] = useState<MessengerState>(() => initial.state);
+  const [showIntro, setShowIntro] = useState<boolean>(
+    () => initial.isFresh && !shouldAutoStart()
+  );
   const [mobileScreen, setMobileScreen] = useState<'list' | 'chat'>('chat');
   const [caseDrawerOpen, setCaseDrawerOpen] = useState(false);
   const [showEndingModal, setShowEndingModal] = useState(false);
@@ -48,19 +61,24 @@ export default function App() {
     return () => clearScheduledTimers();
   }, [clearScheduledTimers]);
 
-  // Persist conversation state cleanly to localStorage
+  // Persist conversation state cleanly to localStorage once unlocked
   useEffect(() => {
+    if (showIntro) return;
     try {
       window.localStorage.setItem(MESSENGER_STORAGE_KEY, serializeMessengerState(state));
     } catch {
       // Ignore storage errors
     }
-  }, [state]);
+  }, [state, showIntro]);
 
   // Mirror state for testability
   useEffect(() => {
-    document.body.dataset.state = state.ending ? 'gameover' : 'playing';
-  }, [state.ending]);
+    document.body.dataset.state = showIntro
+      ? 'title'
+      : state.ending
+      ? 'gameover'
+      : 'playing';
+  }, [showIntro, state.ending]);
 
   // Open ending modal gently after final message lands
   useEffect(() => {
@@ -175,6 +193,7 @@ export default function App() {
     clearScheduledTimers();
     const fresh = createInitialMessengerState();
     setState(fresh);
+    setShowIntro(false);
     setShowEndingModal(false);
     setCaseDrawerOpen(false);
     setMobileScreen('chat');
@@ -191,6 +210,14 @@ export default function App() {
 
   return (
     <div className="relative flex h-screen w-screen overflow-hidden bg-[#000000] text-white font-ui">
+      {showIntro && (
+        <LockScreenIntro
+          onUnlock={() => {
+            messengerAudio.playReceive();
+            setShowIntro(false);
+          }}
+        />
+      )}
       {/* Authentic Floating iOS Push Notification Banner (Tap to jump to sender!) */}
       {state.pendingBanner && (
         <div className="fixed top-3 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">

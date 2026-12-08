@@ -5,25 +5,25 @@ export const CONTACTS: Record<ContactId, ContactProfile> = {
     id: 'ananya',
     name: 'Ananya ❤️',
     initials: 'AN',
-    subtitle: 'Little Sister · iMessage',
+    subtitle: 'Your Little Sister · iMessage',
     channel: 'iMessage',
     avatarBg: 'from-rose-500 to-pink-600',
     pinned: true,
   },
   raghav: {
     id: 'raghav',
-    name: 'SI Raghav',
-    initials: 'SR',
-    subtitle: 'Sector 4 Police · Nava-Sima',
+    name: 'Officer Raghav',
+    initials: 'OR',
+    subtitle: 'Local Police · Family Friend',
     channel: 'iMessage',
     avatarBg: 'from-sky-500 to-blue-600',
     pinned: true,
   },
   sakshi: {
     id: 'sakshi',
-    name: 'SAKSHI-ALERT',
-    initials: 'SK',
-    subtitle: 'Automated Civic Ledger · SMS',
+    name: 'City Safety Board',
+    initials: 'CS',
+    subtitle: 'Public Emergency Alert System · SMS',
     channel: 'Text Message · SMS',
     avatarBg: 'from-emerald-500 to-teal-600',
   },
@@ -31,15 +31,15 @@ export const CONTACTS: Record<ContactId, ContactProfile> = {
     id: 'nair',
     name: 'Prashanth Nair',
     initials: 'PN',
-    subtitle: 'Security Director · Nava-Sima',
+    subtitle: 'Private Security Chief · Unknown Number',
     channel: 'iMessage',
     avatarBg: 'from-slate-500 to-zinc-700',
   },
   bescom: {
     id: 'bescom',
-    name: 'BESCOM Live Grid',
-    initials: 'BG',
-    subtitle: 'Public Meter Telemetry · SMS',
+    name: 'Power Grid Bot',
+    initials: 'PG',
+    subtitle: 'Bengaluru Electric Company · SMS',
     channel: 'Text Message · SMS',
     avatarBg: 'from-amber-500 to-orange-600',
   },
@@ -47,7 +47,7 @@ export const CONTACTS: Record<ContactId, ContactProfile> = {
     id: 'mahesh',
     name: 'Inspector Mahesh',
     initials: 'IM',
-    subtitle: 'Harohalli Station · iMessage',
+    subtitle: 'Highway Police Inspector · iMessage',
     channel: 'iMessage',
     avatarBg: 'from-indigo-500 to-blue-700',
   },
@@ -55,7 +55,7 @@ export const CONTACTS: Record<ContactId, ContactProfile> = {
     id: 'shanta',
     name: 'Dr. Shanta Devi',
     initials: 'SD',
-    subtitle: 'Tumakuru Trustee · Node 19',
+    subtitle: 'Rural Town Trustee · Safety Network',
     channel: 'iMessage',
     avatarBg: 'from-violet-500 to-purple-700',
     pinned: true,
@@ -65,26 +65,26 @@ export const CONTACTS: Record<ContactId, ContactProfile> = {
 export const CLUE_CATALOG: ClueMeta[] = [
   {
     id: 'glitch-37s',
-    title: '37-Second Cancel Glitch',
-    shortDetail: 'Node 412 panic alert was forcibly cancelled after 37s—not a pocket bump.',
-    source: 'SAKSHI-ALERT Logs',
+    title: 'Fake Cancel at Panic Booth #412',
+    shortDetail: 'Her SOS alarm took 37 seconds to cancel—someone forced her thumb onto the screen.',
+    source: 'City Safety Logs',
   },
   {
     id: 'bescom-trail',
-    title: '18.4 kW BESCOM Spike',
-    shortDetail: 'Streetlamps jumped 40W → 110W straight into "empty" Plot 9-E Pump House.',
-    source: 'BESCOM Live Grid',
+    title: 'Streetlight Trail to Old Pump House',
+    shortDetail: 'Motion-sensing streetlights lit up all the way from Booth #412 to an "empty" warehouse.',
+    source: 'Electric Company Map',
   },
   {
     id: 'dark-mirror',
-    title: 'Dark Mirror NVMe Drive',
-    shortDetail: 'Hegde hijacked 21 rural nodes via Clause 11(c); 9 women held at Banyan Ridge.',
-    source: 'Inspector Mahesh',
+    title: 'The Secret Hard Drive',
+    shortDetail: 'Developer Siddharth Hegde rigged the safety board to hide 9 kidnapped women before his 9 AM deal.',
+    source: 'Seized Warehouse Drive',
   },
   {
     id: 'rural-keys',
-    title: 'Rural Hardware YubiKeys',
-    shortDetail: 'Tumakuru, Mandya, Kolar & Chikkaballapur plugged in—Quorum hit 24/42!',
+    title: 'Town Backup Keys Online',
+    shortDetail: 'Four rural towns plugged in their physical keys—24 of 42 towns now outvote Hegde’s fake servers.',
     source: 'Dr. Shanta Devi',
   },
 ];
@@ -101,44 +101,44 @@ export const ENDING_META: Record<
 > = {
   CRIMSON_WALL: {
     badge: 'TRUE ENDING · 08:58 AM',
-    title: 'The Crimson Wall',
-    kannada: 'ಕೆಂಪು ಗೋಡೆ · ಸತ್ಯ ಗೆದ್ದಿತು',
+    title: 'The Red Wall',
+    kannada: 'Everyone Saved · Truth Exposed',
     summary:
-      'Inspector Mahesh cleared Banyan Ridge just in time—all 9 women and Ananya are safe, Prashanth Nair is in cuffs, and every Sakshi display across Vidhana Soudha just turned blazing CRIMSON before Hegde could sign.',
+      'Inspector Mahesh raided Banyan Ridge farmhouse in time—all 9 women and your sister Ananya are safe, security chief Nair is in handcuffs, and every public screen at the State Capitol just flashed bright RED before Siddharth Hegde could sign his deal.',
     accent: 'crimson',
   },
   HALF_TRUTH: {
     badge: 'BITTERSWEET ENDING · 08:56 AM',
-    title: 'Half-Truth',
-    kannada: 'ಅರ್ಧ ಸತ್ಯ',
+    title: 'Exposed Too Soon',
+    kannada: 'Deal Stopped · Farmhouse Empty',
     summary:
-      'Vidhana Soudha turned crimson and Siddharth Hegde’s bond collapsed live on TV. But broadcasting before Mahesh cleared Banyan Ridge tipped off Nair—the farmhouse was empty when police breached.',
+      'Every screen at the State Capitol turned red and Siddharth Hegde’s deal collapsed live on TV. But sounding the alarm before Inspector Mahesh raided Banyan Ridge tipped off Nair—the farmhouse was empty when police broke in.',
     accent: 'amber',
   },
   BURIED_IN_GREEN: {
     badge: 'BAD ENDING · 09:00 AM',
-    title: 'Buried in Green',
-    kannada: 'ಹಸಿರು ಸುಳ್ಳು',
+    title: 'Buried in Silence',
+    kannada: 'The Cover-Up Succeeded',
     summary:
-      'The 09:00 AM sovereign bond signing went through under a spotless green Sakshi board. The truth was scrubbed from Nava-Sima’s servers—rewind and push back harder.',
+      'At 9:00 AM, Siddharth Hegde signed his massive city deal beneath a spotless green safety board. Ananya is home, but the 9 women at Banyan Ridge vanished without a trace. Replay and refuse Nair’s bribe.',
     accent: 'emerald',
   },
 };
 
 /**
- * Hand-crafted branching iMessage mystery script.
- * Short, punchy real-texting cadence with Bengaluru Kanglish, interactive cards,
- * cross-thread notifications, and 3 distinct endings.
+ * Plain-English, zero-jargon branching iMessage mystery.
+ * Every concept is introduced naturally in conversation so a brand-new player
+ * who knows nothing about the story understands immediately.
  */
 export const STORY_NODES: Record<string, StoryNode> = {
   // =========================================================================
-  // ACT 1: 11:15 PM — ANANYA'S CHILLING TEXT & THE 37-SECOND GLITCH
+  // ACT 1: 11:15 PM — ANANYA IS MISSING & THE 37-SECOND CANCEL
   // =========================================================================
   ananya_ask_inhaler: {
     id: 'ananya_ask_inhaler',
     targetThread: 'raghav',
     clockLabel: '11:18 PM',
-    nextHint: 'Open SI Raghav’s message to check Sector 4’s green board.',
+    nextHint: 'Open Officer Raghav’s text—he’s checking the police station monitors.',
     deliver: [
       {
         threadId: 'ananya',
@@ -150,31 +150,31 @@ export const STORY_NODES: Record<string, StoryNode> = {
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Enu Kavya, you drove all the way from Koramangala in this rain?',
+        text: 'Hey Kavya, I just checked the highway police station for you.',
         delayMs: 900,
         timeLabel: '11:18 PM',
       },
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Nodi—six Sakshi monitors at Sector 4 are 100% green. Zero alerts tonight. Hogil bidi, maybe she stayed at a friend’s flat?',
-        delayMs: 1400,
+        text: 'The city’s new public safety board is 100% green tonight—zero emergency alerts from Harohalli Highway. Are you sure she didn’t just stay over at a friend’s place?',
+        delayMs: 1450,
         timeLabel: '11:18 PM',
       },
     ],
     choices: [
       {
         id: 'raghav-inhaler',
-        label: '“She left her asthma inhaler on her pillow.”',
+        label: '“She left her asthma inhaler on her pillow. Something’s wrong.”',
         previewText:
-          'Raghav, she left her asthma inhaler on her pillow and her 10:19 text didn’t even say “akka”. Something is wrong.',
+          'Raghav, she left her asthma inhaler on her pillow—and she never texts me without calling me sis. That 10:19 text wasn’t her.',
         nextNodeId: 'raghav_pulls_logs',
       },
       {
         id: 'raghav-hidden-logs',
-        label: '“Don’t show active alarms—pull STATUS_RESOLVED.”',
+        label: '“Don’t check active alarms—check the CANCELLED ones.”',
         previewText:
-          'Forget the green board! Pull the hidden STATUS_RESOLVED cleared logs from the audit port right now.',
+          'Her text said she "accidentally bumped the panic button." Pull the list of cancelled alarms from tonight—right now!',
         nextNodeId: 'raghav_pulls_logs',
       },
     ],
@@ -184,82 +184,82 @@ export const STORY_NODES: Record<string, StoryNode> = {
     id: 'raghav_pulls_logs',
     targetThread: 'sakshi',
     clockLabel: '11:24 PM',
-    nextHint: 'Open SAKSHI-ALERT and tap the suspicious 37-second alert to log Clue 1/4.',
+    nextHint: 'Open City Safety Board and tap the suspicious alert to find Clue 1 of 4.',
     deliver: [
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Ayyo… inhaler left behind? Wait, swalpa hold on. Let me forward tonight’s hidden STATUS_RESOLVED feed from the back port.',
+        text: 'Wait… she left her inhaler? Okay, hold on. Let me forward you tonight’s list of self-cancelled street panic buttons.',
         delayMs: 850,
         timeLabel: '11:24 PM',
       },
       {
         threadId: 'sakshi',
         sender: 'system',
-        text: 'FWD FROM SI RAGHAV · CLEARED SELF-CANCEL LOGS (22:00–23:00)',
+        text: 'FORWARDED BY OFFICER RAGHAV · CANCELLED STREET ALARMS (10:00–11:00 PM)',
         delayMs: 1300,
         timeLabel: '11:24 PM',
       },
       {
         threadId: 'sakshi',
         sender: 'them',
-        text: 'Three emergency kiosk presses were cancelled by thumbprint before patrol dispatch:',
-        delayMs: 1650,
+        text: 'Three street panic buttons were pressed and then cancelled by thumbprint before police were called. Spot the suspicious one:',
+        delayMs: 1700,
         timeLabel: '11:24 PM',
         attachment: {
           id: 'att-node412',
           kind: 'log_audit',
-          title: 'STATUS_RESOLVED · 3 Cleared Presses',
-          subtitle: 'Tap the alert that took way too long to be a pocket bump.',
+          title: 'Cancelled Emergency Alarms (3)',
+          subtitle: 'An accidental bump is cancelled in 5–7 seconds. Tap the one that took way too long.',
         },
       },
     ],
   },
 
-  // Triggered when player flags Node 412 (37s) on the interactive log_audit card!
+  // Triggered when player flags Booth #412 (37 seconds) on the interactive card!
   after_clue_glitch: {
     id: 'after_clue_glitch',
     targetThread: 'nair',
     clockLabel: '11:36 PM',
     unlockClue: 'glitch-37s',
-    nextHint: 'Prashanth Nair just texted you—decide how to handle him!',
+    nextHint: 'An unknown security chief just texted you—decide how to respond.',
     deliver: [
       {
         threadId: 'raghav',
         sender: 'them',
-        text: '37 SECONDS at Node 412?! Nobody takes 37 seconds to cancel a pocket bump—somebody dragged her thumb back onto the glass!',
+        text: '37 SECONDS at Booth #412?! Nobody takes 37 seconds to cancel an accidental bump—somebody dragged her back and forced her thumb onto the glass!',
         delayMs: 700,
         timeLabel: '11:35 PM',
       },
       {
         threadId: 'nair',
         sender: 'them',
-        text: 'Ms. Kavya. Our corridor cameras spotted your car near Node 412 behind the barricades.',
+        text: 'Ms. Kavya. I run private security for the new Nava-Sima Highway project. Our cameras see your car parked beside Panic Booth #412.',
         delayMs: 1200,
         timeLabel: '11:36 PM',
       },
       {
         threadId: 'nair',
         sender: 'them',
-        text: 'The 09:00 AM sovereign bond signing is tomorrow. Step away from the kiosk before I call patrol for trespassing.',
-        delayMs: 1650,
+        text: 'Our company signs a huge city contract at 9:00 AM tomorrow—we don’t need false alarms tonight. Leave now before I have you arrested for trespassing.',
+        delayMs: 1700,
         timeLabel: '11:36 PM',
       },
     ],
     choices: [
       {
         id: 'nair-smash',
-        label: 'Smash the scanner glass to lock Hash 0x9F4A',
+        label: 'Hit the alarm & smash the scanner so they can’t cancel it',
         previewText:
-          'Too late, Nair. I just smashed the thumb scanner with my laptop—Alert 0x9F4A is permanently minted on-chain.',
+          'Too late, Nair. I just triggered the panic button and smashed the thumb scanner—now this alert is locked on the public record.',
         nextNodeId: 'act2_bescom_start',
         setFlags: ['minted_9f4a'],
       },
       {
         id: 'nair-bluff',
-        label: 'Bluff him & sneak back to Raghav’s jeep',
+        label: 'Play dumb & slip back to Officer Raghav’s patrol jeep',
         previewText:
-          'Relax, Nair. Just looking for my sister’s lost cab receipt. Leaving Sector 4 now.',
+          'Relax, I was just looking for my sister’s dropped phone. Leaving the highway now.',
         nextNodeId: 'act2_bescom_start',
         setFlags: ['bluffed_nair'],
       },
@@ -267,48 +267,48 @@ export const STORY_NODES: Record<string, StoryNode> = {
   },
 
   // =========================================================================
-  // ACT 2: 01:05 AM — BESCOM 18.4 kW SPIKE & ANANYA'S VOICE MEMO
+  // ACT 2: 01:05 AM — FOLLOWING THE STREETLIGHTS TO THE WAREHOUSE
   // =========================================================================
   act2_bescom_start: {
     id: 'act2_bescom_start',
     targetThread: 'bescom',
     clockLabel: '01:05 AM',
-    nextHint: 'Open BESCOM Live Grid and text a trace command for Node 412.',
+    nextHint: 'Open Power Grid Bot and ask it to trace the streetlights from 10:20 PM.',
     deliver: [
       {
         threadId: 'nair',
         sender: 'them',
-        text: 'You think you’re clever, Kavya? Every CCTV cone on Harohalli Feeder is wiped. Good luck finding a ghost.',
+        text: 'Smart move, Kavya. Just so you know, every traffic camera on this road was wiped clean. Good luck chasing a ghost.',
         delayMs: 750,
         timeLabel: '01:02 AM',
       },
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Wait—cameras are blind, BUT Nava-Sima’s smart streetlamps jump from 40W to 110W whenever a heavy van passes!',
+        text: 'Wait—I have an idea! Even with the cameras wiped, the highway’s smart streetlights automatically brighten whenever a heavy van drives underneath.',
         delayMs: 1250,
         timeLabel: '01:05 AM',
       },
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'I linked your phone to the public BESCOM Live Grid SMS bot. Ping it for 10:20 PM wattage spikes right now!',
-        delayMs: 1650,
+        text: 'I connected your phone to the electric company’s public grid bot. Ask it which streetlights lit up right after 10:19 PM!',
+        delayMs: 1700,
         timeLabel: '01:05 AM',
       },
       {
         threadId: 'bescom',
         sender: 'system',
-        text: 'BESCOM PUBLIC TELEMETRY BOT READY · ENTER SECTOR OR NODE ID',
-        delayMs: 1950,
+        text: 'BENGALURU POWER GRID BOT · READY FOR STREETLIGHT TRACE',
+        delayMs: 2000,
         timeLabel: '01:05 AM',
       },
     ],
     choices: [
       {
         id: 'bescom-trace',
-        label: 'Send: TRACE NODE 412 22:20',
-        previewText: 'TRACE NODE 412 22:20',
+        label: 'Ask bot: Trace streetlight spikes from Booth #412 at 10:20 PM',
+        previewText: 'TRACE STREETLIGHTS FROM BOOTH 412 AT 10:20 PM',
         nextNodeId: 'bescom_returns_map',
       },
     ],
@@ -318,37 +318,37 @@ export const STORY_NODES: Record<string, StoryNode> = {
     id: 'bescom_returns_map',
     targetThread: 'bescom',
     clockLabel: '01:12 AM',
-    nextHint: 'Tap “Trace 18.4 kW Spike” on the BESCOM map card to lock Clue 2/4!',
+    nextHint: 'Tap “Pin Warehouse Location” on the map card to find Clue 2 of 4.',
     deliver: [
       {
         threadId: 'bescom',
         sender: 'them',
-        text: 'ANOMALY MATCHED · 10:20 PM WATTAGE TRAIL (40W → 110W):',
+        text: 'MATCH FOUND · A heavy vehicle triggered a chain of bright streetlights—ending inside an "abandoned" water pump house using massive electricity:',
         delayMs: 800,
         timeLabel: '01:12 AM',
         attachment: {
           id: 'att-bescom',
           kind: 'bescom_map',
-          title: 'BESCOM Power Trail · 18.4 kW',
-          subtitle: 'Node 412 → Spine 7 → Plot 9-E "Empty" Pump House',
-          meta: 'Tap to lock Plot 9-E GPS coordinates',
+          title: 'Streetlight Trail → Old Pump House',
+          subtitle: 'Booth #412 → Service Road → Plot 9-E Pump House (Huge Power Draw)',
+          meta: 'Tap to send GPS coordinates to police',
         },
       },
     ],
   },
 
-  // Triggered when player taps "Lock Plot 9-E" on the interactive BESCOM map card!
+  // Triggered when player taps the BESCOM map card!
   after_clue_bescom: {
     id: 'after_clue_bescom',
     targetThread: 'ananya',
     clockLabel: '01:28 AM',
     unlockClue: 'bescom-trail',
-    nextHint: 'Ananya just sent a whispered Voice Memo! Open Ananya ❤️ and play it.',
+    nextHint: 'Ananya just sent a whispered Voice Note! Open Ananya ❤️ and press Play.',
     deliver: [
       {
         threadId: 'ananya',
         sender: 'them',
-        text: 'akka pls hurry',
+        text: 'sis please hurry',
         delayMs: 750,
         timeLabel: '01:28 AM',
       },
@@ -360,106 +360,106 @@ export const STORY_NODES: Record<string, StoryNode> = {
         attachment: {
           id: 'att-voice',
           kind: 'voice_memo',
-          title: 'Audio Message · 0:09',
-          subtitle: 'Tap Play to listen & transcribe',
+          title: 'Voice Message · 0:09',
+          subtitle: 'Tap Play to listen & read transcript',
           transcript:
-            '“Akka… I hid my spare phone in the ambulance seat… Plot 9-E warehouse… loud server fans… they’re wiping a black drive right now—”',
+            '“Sis… I hid my backup phone under the seat of a white van… I’m locked inside an old pump house… it’s full of humming computers and they’re erasing a black hard drive right now—”',
         },
       },
     ],
     choices: [
       {
         id: 'ananya-hold-on',
-        label: '“Stay down! Raghav & Mahesh are breaching Plot 9-E!”',
+        label: '“Stay hidden! Police are breaking into the pump house right now!”',
         previewText:
-          'Stay hidden inside the ambulance, Ananya! Raghav and Inspector Mahesh are outside Plot 9-E right now—we’re coming in!',
+          'Stay hidden inside the van, Ananya! Officer Raghav and highway police are right outside the pump house—they’re breaking in now!',
         nextNodeId: 'plot9e_raid_success',
       },
     ],
   },
 
   // =========================================================================
-  // ACT 3: 03:20 AM — PLOT 9-E RESCUE & KENGERI DARSHINI NVMe DECRYPT
+  // ACT 3: 03:20 AM — ANANYA RESCUED & THE SECRET HARD DRIVE
   // =========================================================================
   plot9e_raid_success: {
     id: 'plot9e_raid_success',
     targetThread: 'mahesh',
     clockLabel: '03:20 AM',
-    nextHint: 'Open Inspector Mahesh’s chat and decrypt the NVMe drive over filter kaapi!',
+    nextHint: 'Ananya is safe! Open Inspector Mahesh’s text to unlock the seized hard drive.',
     deliver: [
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'GOT HER!! Ambulance doors open—Ananya has her inhaler and she’s safe on the way to Channapatna Hospital!',
+        text: 'WE GOT HER!! We broke open the van doors—Ananya has her inhaler and she’s safe at the hospital right now!',
         delayMs: 850,
         timeLabel: '02:15 AM',
       },
       {
         threadId: 'mahesh',
         sender: 'them',
-        text: 'Namaskara Kavya. Inspector Mahesh here. I yanked the hot NVMe drive out of the Plot 9-E rack before Nair’s wiper finished.',
+        text: 'Hello Kavya, Inspector Mahesh here from Highway Police. Before Nair’s men could wipe the room, I pulled this black hard drive straight out of their server rack.',
         delayMs: 1350,
         timeLabel: '03:20 AM',
       },
       {
         threadId: 'mahesh',
         sender: 'them',
-        text: 'Sitting at Kengeri Darshini with filter kaapi. Here’s the encrypted dump—crack it open and tell me what we’re looking at.',
+        text: 'We’re grabbing coffee at Kengeri while my team recovers the password. Open the file below—this is way bigger than just your sister.',
         delayMs: 1850,
         timeLabel: '03:20 AM',
         attachment: {
           id: 'att-nvme',
           kind: 'nvme_decrypt',
-          title: 'DARK_MIRROR_KEY.enc (4.2 GB)',
-          subtitle: 'Tap to decrypt 3 hidden sectors',
+          title: 'SEIZED_DRIVE_FILES.locked',
+          subtitle: 'Tap to unlock the 3 hidden files found at the pump house',
         },
       },
     ],
   },
 
-  // Triggered when player decrypts the NVMe card!
+  // Triggered when player decrypts the hard drive card!
   after_clue_mirror: {
     id: 'after_clue_mirror',
     targetThread: 'nair',
     clockLabel: '04:15 AM',
     unlockClue: 'dark-mirror',
-    nextHint: 'Prashanth Nair sent a final threat/bribe. Stand your ground or fold?',
+    nextHint: 'Prashanth Nair just sent a bribe and a threat. Refuse him or take the deal?',
     deliver: [
       {
         threadId: 'mahesh',
         sender: 'them',
-        text: 'Devre! Nine women locked at Banyan Ridge off Kanakapura Rd… and Siddharth Hegde hijacked 21 rural Sakshi nodes using Clause 11(c) cloud proxies?!',
-        delayMs: 800,
+        text: 'My god… 9 other missing women are locked at a farmhouse called Banyan Ridge! And developer Siddharth Hegde secretly hijacked half of the city’s 42 safety-board servers so the public screen stays green until his 9 AM contract signing!',
+        delayMs: 850,
         timeLabel: '04:12 AM',
       },
       {
         threadId: 'nair',
         sender: 'them',
-        text: 'You got your sister back, Kavya. Be smart.',
-        delayMs: 1300,
+        text: 'You got your sister back, Kavya. Don’t be a hero.',
+        delayMs: 1350,
         timeLabel: '04:15 AM',
       },
       {
         threadId: 'nair',
         sender: 'them',
-        text: 'Delete that NVMe dump right now. Take Ananya home, take ₹50 lakh quietly, and let Hegde sign at 9 AM. Otherwise you both vanish.',
-        delayMs: 1750,
+        text: 'Delete those hard drive files right now. Take Ananya home, take ₹50 lakh quietly, and let Hegde sign his deal at 9 AM. Keep digging and you both disappear.',
+        delayMs: 1800,
         timeLabel: '04:15 AM',
       },
     ],
     choices: [
       {
         id: 'nair-refuse',
-        label: '“Keep your money. Dawn is in 4 hours.”',
+        label: '“Keep your money. We’re exposing everything before 9 AM.”',
         previewText:
-          'Keep your ₹50 lakh, Nair. We found Banyan Ridge, we found Clause 11(c), and we’re waking up the rural trustees right now.',
+          'Keep your bribe, Nair. We know about the 9 women at Banyan Ridge, and we’re going to override your fake safety board before 9 AM.',
         nextNodeId: 'act4_dawn_race',
       },
       {
         id: 'nair-fold',
-        label: 'Accept the hush deal to keep Ananya safe',
+        label: 'Take the hush money to keep Ananya safe',
         previewText:
-          'Fine. Drive deleted. Just swear you’ll never touch Ananya again.',
+          'Fine. I deleted the files. Just swear you’ll leave my sister alone forever.',
         nextNodeId: 'ending_buried_in_green',
       },
     ],
@@ -470,19 +470,19 @@ export const STORY_NODES: Record<string, StoryNode> = {
     targetThread: 'sakshi',
     clockLabel: '09:00 AM',
     ending: 'BURIED_IN_GREEN',
-    nextHint: 'Case closed — Buried in Green.',
+    nextHint: 'Case closed — Buried in Silence.',
     deliver: [
       {
         threadId: 'nair',
         sender: 'them',
-        text: 'Wise choice, Kavya. Sleep well.',
+        text: 'Smart girl. Have a safe drive home.',
         delayMs: 700,
         timeLabel: '04:20 AM',
       },
       {
         threadId: 'sakshi',
         sender: 'system',
-        text: '09:00 AM · VIDHANA SOUDHA SOVEREIGN BOND SIGNED · ALL 42/42 NODES GREEN',
+        text: '09:00 AM · STATE CAPITOL DEAL SIGNED · ALL 42 SAFETY SCREENS SHOW GREEN',
         delayMs: 1300,
         timeLabel: '09:00 AM',
       },
@@ -490,35 +490,42 @@ export const STORY_NODES: Record<string, StoryNode> = {
   },
 
   // =========================================================================
-  // ACT 4: 06:15 AM — DR. SHANTA DEVI + THE CRITICAL BANYAN RIDGE CHOICE
+  // ACT 4: 06:15 AM — WAKING THE RURAL TOWNS & THE FINAL DECISION
   // =========================================================================
   act4_dawn_race: {
     id: 'act4_dawn_race',
     targetThread: 'shanta',
     clockLabel: '06:15 AM',
-    nextHint: 'Message Dr. Shanta Devi in Tumakuru to wake the rural hardware keys!',
+    nextHint: 'Text Dr. Shanta Devi—she can plug in the rural backup keys to override Hegde’s fake board!',
     deliver: [
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Super Kavya! Mahesh and I are driving toward Banyan Ridge right now. You message Dr. Shanta Devi in Tumakuru—we need 22 honest nodes to override Hegde’s proxies!',
+        text: 'Good call! Mahesh and I are racing to Banyan Ridge farmhouse to rescue the 9 women. Meanwhile, text Dr. Shanta Devi—she oversees the rural town safety servers!',
         delayMs: 850,
         timeLabel: '06:12 AM',
       },
       {
+        threadId: 'raghav',
+        sender: 'them',
+        text: 'Right now only 20 of the 42 towns are honest. If she plugs in just 2 more physical backup keys (22+), we win the majority and can turn the State Capitol safety board RED before 9 AM!',
+        delayMs: 1350,
+        timeLabel: '06:13 AM',
+      },
+      {
         threadId: 'shanta',
         sender: 'them',
-        text: 'Namaskara Kavya? Calling at 6 AM on a rainy morning—is everything alright?',
-        delayMs: 1400,
+        text: 'Good morning Kavya—a text at 6 AM in this rain? Officer Raghav told me you need our town’s emergency key?',
+        delayMs: 1850,
         timeLabel: '06:15 AM',
       },
     ],
     choices: [
       {
         id: 'shanta-wake-keys',
-        label: '“Madam, Hegde hijacked Node 19! Plug in your YubiKey!”',
+        label: '“Please plug in your physical backup key and call the nearby towns!”',
         previewText:
-          'Namaskara Madam! Siddharth Hegde spoofed 21 rural Sakshi nodes with cloud proxies. Please plug in your physical YubiKey on BSNL and alert Mandya & Kolar!',
+          'Dr. Shanta, developer Siddharth Hegde hijacked the rural servers online to hide 9 kidnapped women! Please plug in your town’s physical backup key and call the neighboring trustees right now!',
         nextNodeId: 'shanta_plugs_keys',
       },
     ],
@@ -531,40 +538,40 @@ export const STORY_NODES: Record<string, StoryNode> = {
     unlockClue: 'rural-keys',
     honestNodes: 24,
     nextHint:
-      'IMPORTANT: Tell Inspector Mahesh to raid Banyan Ridge FIRST—or check SAKSHI-ALERT to broadcast immediately!',
+      'CRITICAL CHOICE: Tell Inspector Mahesh to raid the farmhouse FIRST—or open City Safety Board to sound the alarm right away!',
     deliver: [
       {
         threadId: 'shanta',
         sender: 'them',
-        text: 'Ayyo, that crook Hegde! Namma college hardware key Godrej almirah alli ide, baa!',
+        text: 'That crook Hegde!! Our backup key is locked in the college safe—give me ten minutes!',
         delayMs: 800,
         timeLabel: '08:25 AM',
       },
       {
         threadId: 'shanta',
         sender: 'them',
-        text: 'Node 19 Tumakuru is LIVE on BSNL! Just rang Meenakshi in Mandya, Kolar Trust, and Chikkaballapur—all 4 rural YubiKeys are plugged in!',
+        text: 'Done!! Our town is back online, and I just called three neighboring trustees—4 rural towns plugged in their physical keys! You now have 24 of 42 honest towns!',
         delayMs: 1400,
         timeLabel: '08:34 AM',
       },
       {
         threadId: 'sakshi',
         sender: 'system',
-        text: 'QUORUM OVERRIDE REACHED · 24 / 42 HONEST NODES VERIFIED · READY TO BROADCAST CRIMSON BREACH',
+        text: 'MAJORITY REACHED · 24 OF 42 TOWNS VERIFIED · READY TO TURN STATE CAPITOL SCREENS RED',
         delayMs: 1850,
         timeLabel: '08:36 AM',
         attachment: {
           id: 'att-quorum',
           kind: 'quorum_broadcast',
-          title: 'Vidhana Soudha Live Feed · 24/42 Ready',
-          subtitle: 'Tap to push Block 0xE71C live and turn every display crimson.',
-          meta: 'WARNING: Check if Banyan Ridge is cleared first!',
+          title: 'State Capitol Live Board · 24/42 Ready',
+          subtitle: 'Tap to expose the cover-up live on every public screen before the 9 AM signing.',
+          meta: 'WARNING: Check Inspector Mahesh’s text first!',
         },
       },
       {
         threadId: 'mahesh',
         sender: 'them',
-        text: 'Kavya!! We’re right outside the Banyan Ridge gate! DON’T turn Vidhana Soudha red yet—if Nair sees the alarm, he’ll move the 9 women! Give us the go-ahead to breach FIRST!',
+        text: 'Kavya!! We’re right outside the Banyan Ridge farmhouse gate! WAIT—don’t turn the State Capitol screens red yet! If Nair sees the alarm, he’ll move the 9 women! Give us the go-ahead to break in FIRST!',
         delayMs: 2300,
         timeLabel: '08:38 AM',
       },
@@ -572,9 +579,9 @@ export const STORY_NODES: Record<string, StoryNode> = {
     choices: [
       {
         id: 'mahesh-raid-first',
-        label: '“BREACH BANYAN RIDGE NOW! I’ll hold the red button!”',
+        label: '“BREAK IN NOW! I’ll hold the red alarm until the women are safe!”',
         previewText:
-          'Breach Banyan Ridge RIGHT NOW, Mahesh! I’m holding the crimson broadcast until you confirm all 9 women are safe!',
+          'Break down the gate RIGHT NOW, Inspector! I won’t touch the red alarm until you confirm all 9 women are safe!',
         nextNodeId: 'banyan_ridge_cleared',
         setFlags: ['banyan_cleared'],
       },
@@ -586,19 +593,19 @@ export const STORY_NODES: Record<string, StoryNode> = {
     targetThread: 'sakshi',
     clockLabel: '08:55 AM',
     setFlags: ['banyan_cleared'],
-    nextHint: 'Banyan Ridge is CLEAR! Open SAKSHI-ALERT and tap Broadcast Breach to turn Vidhana Soudha RED!',
+    nextHint: 'All 9 women are SAFE! Open City Safety Board and hit the red alarm before 9:00 AM!',
     deliver: [
       {
         threadId: 'mahesh',
         sender: 'them',
-        text: 'GATE BREACHED!! All 9 women are out and safe! Prashanth Nair is in handcuffs!',
+        text: 'WE’RE IN!! All 9 women are out and safe! Security chief Prashanth Nair is in handcuffs!',
         delayMs: 950,
         timeLabel: '08:54 AM',
       },
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Bega maadi Kavya!! 5 minutes to 9 AM—open SAKSHI-ALERT and turn Vidhana Soudha CRIMSON!!',
+        text: 'HURRY KAVYA!! 5 minutes to 9 AM—open City Safety Board and turn the State Capitol screens bright RED!!',
         delayMs: 1450,
         timeLabel: '08:55 AM',
       },
@@ -611,26 +618,26 @@ export const STORY_NODES: Record<string, StoryNode> = {
     clockLabel: '08:58 AM',
     honestNodes: 24,
     ending: 'CRIMSON_WALL',
-    nextHint: 'THE CRIMSON WALL — True Ending Achieved!',
+    nextHint: 'THE RED WALL — True Ending Achieved!',
     deliver: [
       {
         threadId: 'sakshi',
         sender: 'system',
-        text: '🔴 BREACH LIVE · BLOCK 0xE71C PERMANENTLY LOCKED · VIDHANA SOUDHA WALL CRIMSON',
+        text: '🔴 EMERGENCY EXPOSED · EVERY SCREEN AT THE STATE CAPITOL JUST TURNED BRIGHT RED',
         delayMs: 450,
         timeLabel: '08:58 AM',
       },
       {
         threadId: 'ananya',
         sender: 'them',
-        text: 'Akka!! Every TV in the hospital ward just turned bright RED! Hegde walked off stage! You did it!! ❤️',
+        text: 'Sis!! Every TV in the hospital ward just flashed bright RED! Hegde walked straight off stage! You saved everyone!! ❤️',
         delayMs: 1100,
         timeLabel: '08:59 AM',
       },
       {
         threadId: 'raghav',
         sender: 'them',
-        text: 'Sakkat aagide, Kavya!! Filter kaapi on me today—not a single green lie left in Nava-Sima.',
+        text: 'You did it, Kavya!! Filter coffee is on me today—not a single fake green light left in the city.',
         delayMs: 1650,
         timeLabel: '08:59 AM',
       },
@@ -643,19 +650,19 @@ export const STORY_NODES: Record<string, StoryNode> = {
     clockLabel: '08:56 AM',
     honestNodes: 24,
     ending: 'HALF_TRUTH',
-    nextHint: 'HALF-TRUTH — Vidhana Soudha turned red, but Banyan Ridge was evacuated.',
+    nextHint: 'EXPOSED TOO SOON — Deal stopped, but Banyan Ridge was evacuated.',
     deliver: [
       {
         threadId: 'sakshi',
         sender: 'system',
-        text: '🔴 BREACH LIVE · BLOCK 0xE71C LOCKED · VIDHANA SOUDHA WALL CRIMSON',
+        text: '🔴 EMERGENCY EXPOSED · STATE CAPITOL SCREENS TURNED RED',
         delayMs: 450,
         timeLabel: '08:56 AM',
       },
       {
         threadId: 'mahesh',
         sender: 'them',
-        text: 'Kavya… you pushed it live too early. The crimson alert flashed on Nair’s phone—when we broke the gate, Banyan Ridge was already empty.',
+        text: 'Kavya… you hit the alarm too early. The red alert flashed on Nair’s phone—when we broke through the gate, the farmhouse was already empty.',
         delayMs: 1150,
         timeLabel: '08:57 AM',
       },

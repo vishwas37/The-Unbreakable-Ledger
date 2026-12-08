@@ -63,12 +63,12 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
     );
   }
 
-  // 2) Interactive STATUS_RESOLVED Log Audit Card (Act 1 -> Clue 1/4)
+  // 2) Interactive Cancelled Alarms Log Card (Chapter 1 -> Clue 1/4)
   if (attachment.kind === 'log_audit') {
     const rows = [
-      { id: 'n104', label: 'NODE 104 · Transit Gate', secs: '5s', suspicious: false },
-      { id: 'n219', label: 'NODE 219 · Biotech Lawn', secs: '7s', suspicious: false },
-      { id: 'n412', label: 'NODE 412 · Harohalli Feeder', secs: '37s · 10:19 PM', suspicious: true },
+      { id: 'n104', label: 'Booth #104 · Bus Stop', secs: '5 sec', suspicious: false },
+      { id: 'n219', label: 'Booth #219 · Tech Park', secs: '7 sec', suspicious: false },
+      { id: 'n412', label: 'Booth #412 · Harohalli Hwy', secs: '37 sec · 10:19 PM', suspicious: true },
     ];
 
     return (
@@ -101,7 +101,7 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
                     onSolve(attachment.id);
                   } else {
                     setWrongLogMsg(
-                      `${r.secs} is just an accidental pocket bump. Look for the much slower cancel!`
+                      `${r.secs} is fast—probably an accidental bump. Look for the alarm that took way longer to cancel!`
                     );
                   }
                 }}
@@ -133,7 +133,7 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
     );
   }
 
-  // 3) Interactive BESCOM Streetlamp Wattage Card (Act 2 -> Clue 2/4)
+  // 3) Interactive Streetlight Power Trail Map Card (Chapter 2 -> Clue 2/4)
   if (attachment.kind === 'bescom_map') {
     return (
       <div className="mt-1.5 w-full max-w-[330px] overflow-hidden rounded-2xl border border-amber-500/35 bg-[#1B1710]">
@@ -141,7 +141,7 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
           viewBox="0 0 320 118"
           className="block h-[118px] w-full bg-[#120F0A]"
           role="img"
-          aria-label="BESCOM 18.4 kW power trail to Plot 9-E"
+          aria-label="Streetlight trail leading to Old Pump House"
         >
           <polyline
             points="36,86 118,66 202,48 274,30"
@@ -151,21 +151,21 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
             strokeDasharray="6 4"
           />
           <circle cx="36" cy="86" r="5" fill="#10B981" />
-          <text x="36" y="104" textAnchor="middle" fill="#A1A1AA" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-            Node 412
+          <text x="42" y="104" textAnchor="middle" fill="#A1A1AA" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+            Booth #412
           </text>
           <circle cx="118" cy="66" r="5" fill="#F59E0B" />
           <text x="118" y="86" textAnchor="middle" fill="#D4D4D8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-            110W
+            Lamp 1
           </text>
           <circle cx="202" cy="48" r="5" fill="#F59E0B" />
           <text x="202" y="68" textAnchor="middle" fill="#D4D4D8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-            Spine 7
+            Lamp 2
           </text>
           <circle cx="274" cy="30" r="14" fill="rgba(245, 158, 11, 0.22)" stroke="#F59E0B" strokeWidth="1.5" />
           <circle cx="274" cy="30" r="6" fill={solved ? '#10B981' : '#EF4444'} />
-          <text x="266" y="14" textAnchor="middle" fill="#FDE68A" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-            PLOT 9-E · 18.4 kW
+          <text x="255" y="14" textAnchor="middle" fill="#FDE68A" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            OLD PUMP HOUSE
           </text>
         </svg>
 
@@ -191,10 +191,10 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
             {solved ? (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                <span>Plot 9-E Locked (Clue 2/4)</span>
+                <span>Warehouse Location Pinned (Clue 2/4)</span>
               </>
             ) : (
-              <span>Lock Plot 9-E GPS Coordinates</span>
+              <span>Pin Warehouse Location for Police</span>
             )}
           </button>
         </div>
@@ -258,7 +258,7 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
     );
   }
 
-  // 5) Interactive NVMe Drive Decrypt Card (Act 3 -> Clue 3/4)
+  // 5) Interactive Seized Hard Drive Unlock Card (Chapter 3 -> Clue 3/4)
   if (attachment.kind === 'nvme_decrypt') {
     return (
       <div className="mt-1.5 w-full max-w-[330px] rounded-2xl border border-indigo-400/35 bg-[#151724] p-3.5 space-y-3">
@@ -277,17 +277,17 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
         {solved ? (
           <div className="space-y-1.5 rounded-xl bg-black/40 p-2.5 border border-emerald-500/30">
             <div className="flex items-center justify-between font-telemetry text-[11px] text-emerald-400 font-semibold">
-              <span>3 SECTORS DECRYPTED</span>
+              <span>3 SECRET FILES UNLOCKED</span>
               <span>Clue 3/4</span>
             </div>
             <div className="text-[12px] text-zinc-200">
-              • <strong className="text-white">Banyan Ridge:</strong> 9 missing women held off Kanakapura Rd
+              • <strong className="text-white">9 Missing Women:</strong> Locked at Banyan Ridge farmhouse
             </div>
             <div className="text-[12px] text-zinc-200">
-              • <strong className="text-white">Mastermind:</strong> Siddharth Hegde (NODE_ZERO_ESCROW)
+              • <strong className="text-white">The Mastermind:</strong> Developer Siddharth Hegde (9 AM contract)
             </div>
             <div className="text-[12px] text-zinc-200">
-              • <strong className="text-white">Clause 11(c):</strong> 21 rural nodes hijacked via cloud proxy
+              • <strong className="text-white">Rigged Safety Board:</strong> He hijacked half the town servers so alarms stay hidden
             </div>
           </div>
         ) : (
@@ -296,20 +296,20 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
             onClick={() => onSolve(attachment.id)}
             className="w-full min-h-[44px] rounded-xl bg-[#0A84FF] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#3398FF] transition-colors cursor-pointer"
           >
-            Decrypt NVMe Drive
+            Unlock Secret Files
           </button>
         )}
       </div>
     );
   }
 
-  // 6) Final Vidhana Soudha Crimson Quorum Card (Act 4 -> Ending Choice!)
+  // 6) Final State Capitol Red Alarm Card (Chapter 4 -> Ending Choice!)
   return (
     <div className="mt-1.5 w-full max-w-[340px] rounded-2xl border border-red-500/45 bg-[#1D1214] p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="font-telemetry text-[11px] font-bold text-red-400">
-            VIDHANA SOUDHA · 24 / 42 HONEST
+            STATE CAPITOL · 24 / 42 TOWNS VERIFIED
           </div>
           <div className="text-[14px] font-semibold text-white mt-0.5">{attachment.title}</div>
         </div>
@@ -331,8 +331,8 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
           )}
           <span>
             {banyanCleared
-              ? 'Banyan Ridge is CLEAR! All 9 women are safe—push the crimson breach live now!'
-              : 'WAIT: Check Inspector Mahesh’s text first! Pushing live before clearing Banyan Ridge will tip off Nair.'}
+              ? 'All 9 women are SAFE! Hit the red alarm now to expose Hegde live before 9 AM!'
+              : 'WAIT: Read Inspector Mahesh’s text first! Sounding the alarm before police raid the farmhouse will tip off Nair.'}
           </span>
         </div>
       )}
@@ -349,7 +349,7 @@ export const AttachmentCard: React.FC<AttachmentCardProps> = ({
       >
         <ShieldAlert className="h-4 w-4" />
         <span>
-          {solved ? 'Breach Live — Vidhana Soudha Crimson' : 'Push Breach Live — Turn Red'}
+          {solved ? 'Alarm Live — State Capitol Screens Red' : 'Sound Red Alarm — Expose Cover-Up'}
         </span>
       </button>
     </div>

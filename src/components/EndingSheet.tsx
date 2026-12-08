@@ -69,7 +69,7 @@ export const EndingSheet: React.FC<EndingSheetProps> = ({
             </div>
           </div>
           <div className="rounded-2xl bg-[#262628] p-3">
-            <div className="text-[10.5px] text-zinc-400">QUORUM</div>
+            <div className="text-[10.5px] text-zinc-400">TOWNS</div>
             <div className="mt-0.5 font-telemetry text-lg font-bold text-emerald-400 tabular-nums">
               {state.honestNodes} / 42
             </div>

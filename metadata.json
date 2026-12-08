@@ -1,0 +1,6 @@
+{
+  "name": "The Unbreakable Ledger",
+  "description": "A near-future Bengaluru investigative thriller text-based game set in Nava-Sima, where policy auditor Kavya Menon races against a 09:00 IST bond deadline to expose a cover-up buried inside a 42-node civic safety ledger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -67,6 +67,7 @@ export const SystemsSidebar: React.FC<SystemsSidebarProps> = ({
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         {activeTab === 'dossier' && (
           <DossierPanel
+            coreClues={state.coreClues}
             evidence={state.evidence}
             characters={state.characters}
             ananyaStatus={state.ananyaStatus}

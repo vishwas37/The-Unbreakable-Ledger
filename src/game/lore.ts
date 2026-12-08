@@ -1,25 +1,56 @@
 import type {
+  ActNumber,
   AnomalousSelfClear,
-  ChapterNumber,
   CharacterDossier,
+  CoreClueDefinition,
   CorridorLocation,
   EvidenceItem,
   TurnEntry,
   ValidatorNode,
 } from './types';
 
-export const CHAPTER_TITLES: Record<ChapterNumber, string> = {
-  1: 'Node 412',
+export const ACT_TITLES: Record<ActNumber, string> = {
+  1: 'The Green Board',
   2: 'The Electricity Bill',
-  3: 'The Dark Mirror',
-  4: 'Clause 11(c)',
-  5: 'Zero Red Blocks',
+  3: 'The Midnight Vote',
+  4: 'The Dawn Race',
 };
+
+export const CORE_CLUES: CoreClueDefinition[] = [
+  {
+    id: 'glitch-37s',
+    title: 'The 37-Second Glitch',
+    subtitle: 'Node 412 forced thumb-cancel & Section 9 video purge',
+    actHint: 1,
+    quickCommand: 'sakshi --logs 412',
+  },
+  {
+    id: 'bescom-trail',
+    title: 'The BESCOM Trail',
+    subtitle: '40W → 110W streetlamp ripple to Plot 9-E (18.4 kW)',
+    actHint: 2,
+    quickCommand: 'bescom --scan',
+  },
+  {
+    id: 'dark-mirror',
+    title: 'The Dark Mirror',
+    subtitle: 'Plot 9-E NVMe drive, NODE_ZERO_ESCROW & Banyan Ridge',
+    actHint: 3,
+    quickCommand: 'nvme --carve',
+  },
+  {
+    id: 'rural-keys',
+    title: 'The Rural Keys',
+    subtitle: 'Dr. Shanta Devi’s Tumakuru YubiKey & rural BSNL quorum',
+    actHint: 4,
+    quickCommand: 'quorum',
+  },
+];
 
 export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
   // 20 Honest Active Nodes (Judiciary, Commissions, Major Universities, Urban Civic Trusts)
   { id: 1, name: 'Karnataka High Court Registry', district: 'Bengaluru Urban', sectorType: 'judiciary', status: 'honest', note: 'Hardware HSM pinned on-premises at Attara Kacheri; mirrors raw public audit feed.' },
-  { id: 2, name: 'State Women’s Commission Vault', district: 'Bengaluru Urban', sectorType: 'commission', status: 'honest', note: 'Independent quorum validator; validates sworn police raid seals.' },
+  { id: 2, name: 'State Women’s Commission Vault', district: 'Bengaluru Urban', sectorType: 'commission', status: 'honest', note: 'Independent quorum validator; verifies sworn police raid seals.' },
   { id: 3, name: 'IISc Civic-Systems Lab', district: 'Bengaluru Urban', sectorType: 'university', status: 'honest', note: 'Air-gapped university rack; verifies Merkle proofs and breach signatures.' },
   { id: 4, name: 'NLSIU Civic Law Clinic', district: 'Bengaluru Urban', sectorType: 'university', status: 'honest', note: 'Drafted Section 9 privacy protections with civil liberties lawyers.' },
   { id: 5, name: 'NIMHANS Crisis Response Node', district: 'Bengaluru Urban', sectorType: 'commission', status: 'honest', note: 'Maintains emergency distress audit logs.' },
@@ -37,7 +68,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
   { id: 17, name: 'Belagavi Engineering College', district: 'Belagavi', sectorType: 'university', status: 'honest', note: 'On-prem Linux validator managed by faculty.' },
   { id: 18, name: 'Shivamogga Civic Legal Trust', district: 'Shivamogga', sectorType: 'ngo', status: 'honest', note: 'Self-custodied hardware token.' },
 
-  // Priority Script Rural Node 19: Savitribai Women's Polytechnic, Tumakuru
+  // Priority Rural Node 19: Savitribai Women's Polytechnic, Tumakuru
   {
     id: 19,
     name: 'Savitribai Women’s Polytechnic',
@@ -47,7 +78,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
     priorityTarget: true,
     trustee: 'Dr. Shanta Devi (Principal)',
     landline: 'BSNL 0816-227-4419',
-    note: 'Hosted on Kaveri Civic Cloud under Clause 11(c). Physical matte-black YubiKey locked behind exam registers in Dr. Shanta’s grey Godrej steel almirah.',
+    note: 'Hosted on Kaveri Civic Cloud under Clause 11(c). Physical matte-black YubiKey locked in Dr. Shanta’s grey Godrej almirah.',
   },
 
   // Remaining 2 Honest Nodes (Total Honest = 20)
@@ -58,7 +89,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
   { id: 22, name: 'Ramanagara Silk Workers Trust', district: 'Ramanagara', sectorType: 'ngo', status: 'cloud_proxy', note: 'Proxy votes routed via Whitefield ASN subnet.' },
   { id: 23, name: 'Kanakapura Rural Polytechnic', district: 'Ramanagara', sectorType: 'rural_college', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node (600s midnight failover).' },
 
-  // Priority Script Rural Node 24: Mandya District Legal Aid Collective
+  // Priority Rural Node 24: Mandya District Legal Aid Collective
   {
     id: 24,
     name: 'Mandya District Legal Aid Collective',
@@ -68,7 +99,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
     priorityTarget: true,
     trustee: 'Meenakshi (Director)',
     landline: 'Sister’s Dairy Booth nr. Mandya Bus Stand (BSNL 08232-221-804)',
-    note: 'Work phone switched off at night for blood pressure. Dr. Shanta knows to reach her through her sister’s dairy booth next to the bus stand.',
+    note: 'Work phone switched off at night. Dr. Shanta reaches her through her sister’s dairy booth next to the bus stand.',
   },
 
   { id: 25, name: 'Channapatna Artisan Women’s Co-op', district: 'Ramanagara', sectorType: 'ngo', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node.' },
@@ -78,7 +109,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
   { id: 29, name: 'Bangarapet Transit Safety Cell', district: 'Kolar', sectorType: 'ngo', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node.' },
   { id: 30, name: 'Malur Industrial Hostel Trust', district: 'Kolar', sectorType: 'ngo', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node.' },
 
-  // Priority Script Rural Node 31: Kolar Garment Workers' Trust
+  // Priority Rural Node 31: Kolar Garment Workers' Trust
   {
     id: 31,
     name: 'Kolar Garment Workers’ Trust',
@@ -88,7 +119,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
     priorityTarget: true,
     trustee: 'Treasurer (Dr. Shanta’s 1998 Student)',
     landline: 'BSNL 08152-224-112',
-    note: 'Protested Nava-Sima land acquisition last year; holds an unused physical YubiKey in the trust office safe.',
+    note: 'Holds an unused physical YubiKey in the trust office safe; answers Dr. Shanta’s BSNL call immediately.',
   },
 
   { id: 32, name: 'Gauribidanur Degree College', district: 'Chikkaballapur', sectorType: 'rural_college', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node.' },
@@ -97,7 +128,7 @@ export const INITIAL_VALIDATOR_NODES: ValidatorNode[] = [
   { id: 35, name: 'Nelamangala Polytechnic', district: 'Bengaluru Rural', sectorType: 'rural_college', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node.' },
   { id: 36, name: 'Magadi Civic Women’s Society', district: 'Ramanagara', sectorType: 'ngo', status: 'cloud_proxy', note: 'Kaveri Civic Cloud managed node.' },
 
-  // Priority Script Rural Node 37: Chikkaballapur Civic Journalists' Guild
+  // Priority Rural Node 37: Chikkaballapur Civic Journalists' Guild
   {
     id: 37,
     name: 'Chikkaballapur Civic Journalists’ Guild',
@@ -132,14 +163,14 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     id: 'sector-4',
     name: 'Sector 4 Command Post',
     shortName: 'Sector 4 Post',
-    corridorZone: 'Nava-Sima Core',
+    corridorZone: 'ನವ-ಸೀಮ // Nava-Sima Core',
     x: 16,
     y: 42,
     wattage: '3,412 sensors · 100% lum',
     cameraState: 'nominal',
     chapterHint: 1,
-    summary: 'Frameless glass command outpost. Six emerald Sakshi monitors show zero active alerts; Sub-Inspector Raghav on night watch.',
-    draftAction: 'Plug my laptop into the Sector 4 public audit port and query the High Court mirror for STATUS_RESOLVED entries.',
+    summary: 'Glass-walled command outpost. Six emerald Sakshi monitors show zero active alerts; Sub-Inspector Raghav sipping lukewarm tea on night duty.',
+    draftAction: 'Plug into the Sector 4 public audit port and filter raw STATUS_RESOLVED entries for the last hour.',
   },
   {
     id: 'node-412',
@@ -148,10 +179,10 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     corridorZone: 'Harohalli Feeder East',
     x: 36,
     y: 28,
-    wattage: '110W pulse at 22:19:41',
+    wattage: '110W pulse at 10:19 PM',
     cameraState: 'occluded',
     chapterHint: 1,
-    summary: '50-meter blue corrugated tin Phase III utility hoarding slices the overhead LED light. Oily dragged thumb smear on glass.',
+    summary: '50-meter blue corrugated tin Phase III barricade blocking camera cones. Dragged thumb smear on glass; Prashanth Nair’s white SUV patrols nearby.',
     draftAction: 'Walk to Panic Kiosk Node 412 behind the blue tin hoarding and inspect the optical thumb-scanner.',
   },
   {
@@ -161,11 +192,11 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     corridorZone: 'Northern Scrub Margin',
     x: 54,
     y: 21,
-    wattage: '40W -> 110W trail (22:20:28)',
+    wattage: '40W -> 110W trail (10:20 PM)',
     cameraState: 'occluded',
     chapterHint: 2,
-    summary: 'Unpaved maintenance track hugging unfinished utility hoardings. Four separate nights of 110W lamp spikes crawl north at 15 km/h.',
-    draftAction: 'Follow the BESCOM 110W streetlamp ripple north along Service Spine 7 toward the Bidadi boundary.',
+    summary: 'Unpaved kempu mannu maintenance track behind unfinished hoardings. Four separate nights of 110W BESCOM lamp spikes crawl north at 15 km/h.',
+    draftAction: 'Follow the BESCOM 110W streetlamp ripple north along Service Spine 7 toward Plot 9-E.',
   },
   {
     id: 'plot-9e',
@@ -176,9 +207,9 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     y: 16,
     wattage: '18.4 kW continuous load',
     cameraState: 'unmonitored',
-    chapterHint: 3,
-    summary: 'Uncommissioned concrete pump house beyond red Karnataka mud. Houses decommissioned Urban Safety Pilot racks, 14 silicon thumb molds, and a rusted private ambulance.',
-    draftAction: 'Approach Plot 9-E behind the stacked concrete drainage pipes with headlights killed and recon the loading bay.',
+    chapterHint: 2,
+    summary: 'Uncommissioned concrete pump house beyond wet red Karnataka mud. Houses server racks, silicon thumb molds, and a rusted private ambulance.',
+    draftAction: 'Approach Plot 9-E with headlights killed to rescue Ananya and grab the NVMe server drive before Nair wipes it.',
   },
   {
     id: 'channapatna-hosp',
@@ -189,9 +220,9 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     y: 66,
     wattage: 'Off-ledger sanctuary',
     cameraState: 'unmonitored',
-    chapterHint: 4,
-    summary: 'District hospital where Mahesh’s officers admitted Ananya under an off-ledger respiratory intake—no Aadhaar scan, hidden from Bengaluru hunters.',
-    draftAction: 'Check in via Mahesh on Ananya’s off-ledger respiratory admission at Channapatna Civil Hospital.',
+    chapterHint: 3,
+    summary: 'District hospital where Inspector Mahesh admitted Ananya off-ledger—no Aadhaar scan, hidden from Bengaluru smart-city hunters.',
+    draftAction: 'Check with Inspector Mahesh on Ananya’s off-ledger respiratory intake at Channapatna Civil Hospital.',
   },
   {
     id: 'kengeri-darshini',
@@ -200,11 +231,11 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     corridorZone: 'NICE Road Junction',
     x: 47,
     y: 58,
-    wattage: 'Off-grid refuge',
+    wattage: 'Filter kaapi & off-grid',
     cameraState: 'unmonitored',
-    chapterHint: 4,
-    summary: '24-hour highway Darshini hidden behind idling vegetable lorries. Filter coffee, thatte idli, and a quiet granite table to hex-carve the Plot 9-E NVMe sleds.',
-    draftAction: 'Fall back to the Kengeri Darshini in Mahesh’s silver Swift to trace Kaveri Civic Cloud and hex-carve the NVMe drive sleds.',
+    chapterHint: 3,
+    summary: '24-hour highway Darshini behind idling vegetable lorries. Steaming steel tumblers of filter kaapi, thatte idli, and a quiet granite table to carve the NVMe drive.',
+    draftAction: 'Settle at the Kengeri Darshini over filter kaapi to trace Clause 11(c) and carve the Plot 9-E NVMe drive.',
   },
   {
     id: 'banyan-ridge',
@@ -215,9 +246,9 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     y: 48,
     wattage: 'Surya Infratech Estate',
     cameraState: 'unmonitored',
-    chapterHint: 5,
-    summary: '12-foot grey granite wall behind areca palms masking a windowless concrete dormitory. Nine women held before two TN-plate Tempo Travellers roll out.',
-    draftAction: 'Coordinate with Raghav and Mahesh to breach Banyan Ridge’s rear drainage culvert before Nair’s Tempo Travellers roll.',
+    chapterHint: 4,
+    summary: '12-foot granite wall behind areca palms masking a concrete dormitory. Nine missing women held before Tamil Nadu Tempo Travellers roll out.',
+    draftAction: 'Coordinate with Raghav and Inspector Mahesh to raid Banyan Ridge before the ledger goes crimson.',
   },
   {
     id: 'dobbaspet-bypass',
@@ -226,11 +257,11 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     corridorZone: 'NH-48 Northbound',
     x: 39,
     y: 84,
-    wattage: 'ANPR Interceptors Active',
+    wattage: 'ANPR Blockade Active',
     cameraState: 'nominal',
-    chapterHint: 5,
-    summary: 'Two Bengaluru Rural highway interceptors block FASTag lanes under the Cybercrime FIR. Bypass via the Dobbaspet timber yards service lane.',
-    draftAction: 'Slip behind a sugarcane truck off NH-48 onto the Dobbaspet timber yards service road to bypass the Nelamangala interceptors.',
+    chapterHint: 4,
+    summary: 'Bengaluru police interceptors block Nelamangala toll lanes under Hegde’s lookout. Slip behind a sugarcane lorry onto the Dobbaspet timber yards road.',
+    draftAction: 'Dodge the Nelamangala toll blockade via the Dobbaspet timber yards service road toward Tumakuru.',
   },
   {
     id: 'tumakuru-node19',
@@ -239,24 +270,24 @@ export const CORRIDOR_LOCATIONS: CorridorLocation[] = [
     corridorZone: 'Tumakuru Town (70 km N)',
     x: 14,
     y: 84,
-    wattage: 'Local YubiKey + BSNL',
+    wattage: 'Godrej Almirah YubiKey + BSNL',
     cameraState: 'unmonitored',
-    chapterHint: 5,
-    summary: 'Dr. Shanta Devi’s wood-paneled office. Physical matte-black Node 19 YubiKey in the grey Godrej almirah and BSNL landline network to wake Nodes 24, 31, and 37.',
-    draftAction: 'Meet Dr. Shanta Devi at Savitribai Polytechnic in Tumakuru to insert Node 19’s YubiKey and call Mandya, Kolar, and Chikkaballapur via BSNL.',
+    chapterHint: 4,
+    summary: 'Dr. Shanta Devi’s wood-paneled office. Matte-black Node 19 YubiKey in the grey Godrej almirah and a BSNL landline to wake Mandya, Kolar, and Chikkaballapur.',
+    draftAction: 'Meet Dr. Shanta Devi in Tumakuru to unlock Node 19’s YubiKey and wake Mandya and Kolar on her BSNL landline.',
   },
   {
     id: 'vidhana-soudha',
     name: 'Vidhana Soudha Banquet Hall',
     shortName: 'Vidhana Soudha',
-    corridorZone: 'Central Bengaluru',
+    corridorZone: 'Central Bengaluru (Mysore Marble)',
     x: 84,
     y: 82,
-    wattage: '09:00 IST Bond Close',
+    wattage: '09:00 AM Bond Close',
     cameraState: 'nominal',
-    chapterHint: 5,
-    summary: 'Neoclassical marble hall with a 40-foot live Sakshi wall. Siddharth Hegde’s ₹9,500-crore bond closes at 09:00 IST before Singapore and Frankfurt underwriters.',
-    draftAction: 'Push Systemic Breach Block 0xE71C onto Sakshi during Hegde’s Vidhana Soudha keynote once Banyan Ridge is clear and 22+ nodes are active.',
+    chapterHint: 4,
+    summary: 'Neoclassical Mysore marble hall with a 40-foot emerald Sakshi wall. Siddharth Hegde’s ₹9,500-crore bond closes at 09:00 AM.',
+    draftAction: 'Push Systemic Breach Block 0xE71C live onto Sakshi once Banyan Ridge is safe and 22+ honest nodes hold quorum.',
   },
 ];
 
@@ -274,7 +305,7 @@ export const ANOMALOUS_SELF_CLEARS: AnomalousSelfClear[] = [
   { id: 'sc-11', date: 'Oct 11', kiosk: 'NODE_409', deltaSeconds: 39, sectorZone: 'Drainage Spur East', moldBarcode: 'NS-MOLD-011', destination: 'Banyan Ridge (9 Held)' },
   { id: 'sc-12', date: 'Oct 27', kiosk: 'NODE_351', deltaSeconds: 34, sectorZone: 'Contract Hostel B', moldBarcode: 'NS-MOLD-012', destination: 'Banyan Ridge (9 Held)' },
   { id: 'sc-13', date: 'Nov 14', kiosk: 'NODE_404', deltaSeconds: 46, sectorZone: 'Transit Hub South', moldBarcode: 'NS-MOLD-013', destination: 'Banyan Ridge (9 Held)' },
-  { id: 'sc-14', date: 'Tonight (22:19)', kiosk: 'NODE_412', deltaSeconds: 37, sectorZone: 'Harohalli Feeder East', moldBarcode: 'PENDING CAST', destination: 'Intercepted at Plot 9-E' },
+  { id: 'sc-14', date: 'Tonight (10:19 PM)', kiosk: 'NODE_412', deltaSeconds: 37, sectorZone: 'Harohalli Feeder East', moldBarcode: 'PENDING CAST', destination: 'Intercepted at Plot 9-E' },
 ];
 
 export const INITIAL_CHARACTERS: CharacterDossier[] = [
@@ -284,7 +315,7 @@ export const INITIAL_CHARACTERS: CharacterDossier[] = [
     role: 'Night Duty Officer, Sector 4',
     affiliation: 'Nava-Sima Smart Policing Unit',
     disposition: 'skeptical',
-    summary: 'Not corrupt—just dulled by emerald dashboards. Former rural-belt officer whose instincts sharpen the moment hard proof cuts through the green screen.',
+    summary: 'Tired, decent Bengaluru cop who trusts the green board ("Hogli bidi, ellavu green ide") until hard proof wakes up his old street instincts.',
   },
   {
     id: 'nair',
@@ -292,23 +323,23 @@ export const INITIAL_CHARACTERS: CharacterDossier[] = [
     role: 'Corridor Clearance Lead',
     affiliation: 'Nava-Sima Safety Directorate',
     disposition: 'hostile',
-    summary: 'Immaculate navy windbreaker, gold inspector stripe, warm disarming voice. Approves 90-day Phase III occlusion permits and runs Plot 9-E logistics.',
+    summary: 'Polished, terrifyingly polite fixer in a crisp navy windbreaker. Never raises his voice; controls Phase III barricades and Plot 9-E logistics.',
   },
   {
     id: 'mahesh',
     name: 'Inspector Mahesh',
-    role: 'Crime Branch Officer (11 yrs)',
+    role: 'Crime Branch Officer',
     affiliation: 'Ramanagara District Police',
     disposition: 'reachable',
-    summary: 'Raghav’s batchmate operating outside Bengaluru smart-grid politics. Drives an unmarked silver Swift; controls off-ledger district backup.',
+    summary: 'Tough Ramanagara district cop who does not care about Bengaluru smart-city politics. Raghav’s batchmate with off-ledger backup.',
   },
   {
     id: 'hegde',
     name: 'Siddharth Hegde',
     role: 'Chief Financial Architect',
-    affiliation: 'Nava-Sima Development Authority & Kaveri Civic Cloud',
+    affiliation: 'Nava-Sima Authority & Kaveri Civic Cloud',
     disposition: 'unknown',
-    summary: 'Architect of the ₹9,500-crore Sovereign Green & Gender-Safe Bond closing at 09:00 IST. Treats human disappearances as a 240-basis-point ESG risk.',
+    summary: 'Smooth corporate architect behind the ₹9,500-crore bond closing at 09:00 AM. Treats missing women as a "basis-point risk."',
   },
   {
     id: 'shanta-devi',
@@ -316,26 +347,26 @@ export const INITIAL_CHARACTERS: CharacterDossier[] = [
     role: 'Principal & Node 19 Trustee',
     affiliation: 'Savitribai Women’s Polytechnic, Tumakuru',
     disposition: 'reachable',
-    summary: '62, silver-haired, fierce academic. Keeps Node 19’s matte-black YubiKey in her grey Godrej almirah and knows every rural trustee’s BSNL line by heart.',
+    summary: 'Fearless 62-year-old principal ("Namma college key almirah alli ide, baa!") who beats high-tech corruption with a dusty USB key and a BSNL landline.',
   },
 ];
 
 export const INITIAL_EVIDENCE: EvidenceItem[] = [
   {
     id: 'auditor-credentials',
-    title: 'Sakshi Compliance Audit Key (High Court Mirror)',
+    title: 'Sakshi Compliance Audit Key',
     category: 'Digital Log',
-    discoveredAt: 'THURSDAY, 23:15 IST',
-    summary: 'Kavya Menon’s statutory policy auditor token. Connects directly to the High Court mirror raw hex feed and the public BESCOM sovereign green-bond lamp API.',
-    citePrompt: 'Plug into the High Court audit port and filter raw Sector 4 blocks for STATUS_RESOLVED.',
+    discoveredAt: '11:15 PM',
+    summary: 'Kavya’s policy auditor token. Connects directly to the Sector 4 High Court audit port and the public BESCOM streetlamp wattage API.',
+    citePrompt: 'Plug into Raghav’s audit port and filter raw STATUS_RESOLVED logs for the last hour.',
   },
   {
     id: 'ananya-roommate-report',
-    title: 'Ananya’s Roommate Testimony (Left Inhaler)',
+    title: 'Ananya’s Missing Report (Left Inhaler)',
     category: 'Physical Trace',
-    discoveredAt: 'THURSDAY, 23:15 IST',
-    summary: 'Ananya clocked out of the biotech park at 22:12 IST, leaving her power bank, metro card, and asthma inhaler on her pillow to walk 600 meters for paracetamol.',
-    citePrompt: 'Challenge Raghav with the fact that Ananya left her asthma inhaler and metro card on her pillow.',
+    discoveredAt: '11:15 PM',
+    summary: '22-year-old biotech intern Ananya clocked out at 10:12 PM and left her asthma inhaler, power bank, and metro card on her pillow.',
+    citePrompt: 'Remind Raghav that Ananya left her asthma inhaler on her pillow—nobody takes a cab across town without it.',
   },
 ];
 
@@ -343,49 +374,41 @@ export const OPENING_TURN: TurnEntry = {
   id: 'turn-0',
   turnNumber: 0,
   clockDisplay: 'THURSDAY, 23:15 IST',
+  simpleTime: '11:15 PM',
   heat: 10,
+  dangerLevel: 'LOW',
+  cluesCount: 0,
   honestNodes: 20,
-  location: 'Sector 4 Command Post',
+  location: 'Sector 4 Command Post — ನವ-ಸೀಮ // NAVA-SIMA',
   evidenceNames: INITIAL_EVIDENCE.map((e) => e.title),
   paragraphs: [
-    'The streetlamps along the Harohalli–Bidadi corridor do not merely turn on at dusk; they watch. As you stepped off the electric feeder shuttle at Sector 4, overhead LEDs sensed your solo silhouette and shifted from warm amber to surgical, four-thousand-kelvin white. Now you push through the frameless glass doors of the Sector 4 Command Post, rainwater darkening the hem of your kurta with the smell of wet red earth from the unbuilt farmland pressing against Nava-Sima’s concrete borders.',
-    'Sub-Inspector Raghav looks almost serenely bored beneath six emerald quadrants glowing across his curved console—Luminance: 100%, Acoustic Anomalies: 0, Active Ledger Alerts: 0. "You drove all the way from Koramangala for a green board, Kavya?" he says, tapping the glass wall with a knuckle. "Ananya clocked out of the biotech park at ten-twelve. Nobody screamed, nobody ran, nobody touched a kiosk. You helped write the compliance brief for Sakshi—if anything had happened between the biotech gate and the transit hub, forty-two nodes would be screaming right now."',
-    'He isn’t corrupt; the dashboard has simply outsourced his curiosity. Ananya left her power bank, her metro card, and her asthma inhaler on her pillow to walk six hundred meters for paracetamol. Whenever a system boasts a zero-percent failure rate, you stop looking at what it records and start looking at what it throws away. Raghav’s public audit port sits open beside his desk, connected directly to the High Court mirror.',
+    'Rain drums hard against the frameless glass walls of the Sector 4 Command Post, carrying the sharp scent of wet kempu mannu from the farmland just outside Nava-Sima’s borders. Inside, six curved Sakshi safety monitors bathe the room in a calm, mathematical emerald glow—3,412 streetlamps online, zero acoustic alerts, and a ₹9,500-crore sovereign bond set to be signed at Vidhana Soudha by nine tomorrow morning.',
+    'Sub-Inspector Raghav takes a slow sip from a steel tumbler of lukewarm tea and nods toward the spotless green wall. "Enu Kavya, you drove all the way from Koramangala for a green board? Nodi—zero alerts. Ananya probably took a cab and her phone died. Hogli bidi, ellavu green ide." On the desk beside his elbow, the open Sakshi public audit port blinks quietly—and in your bag sits the note from Ananya’s roommate saying she left her asthma inhaler on her pillow.',
   ],
-  terminalOutput: `SAKSHI LEDGER v4.2 // SECTOR-04 COMMAND POST [PUBLIC AUDIT PORT]
-LUMINANCE           : 100.0% (3,412 / 3,412 SENSORS ONLINE)
-ACOUSTIC ANOMALIES  : 0
-ACTIVE LEDGER ALERTS: 0  // VALIDATOR CONSENSUS: 42 / 42 GREEN
-SOVEREIGN ESG BOND  : ₹9,500 CRORE CLOSING FRIDAY 09:00 IST (VIDHANA SOUDHA)
-HINT                : FILTER RAW HIGH COURT MIRROR FOR STATUS_RESOLVED (22:00–23:00 IST)`,
+  terminalOutput: `ಸಾಕ್ಷಿ // SAKSHI LEDGER v4.2 — SECTOR 4 COMMAND POST
+ACTIVE ALERTS : 0  |  SENSORS: 3,412 ONLINE  |  QUORUM: 42/42 GREEN
+PUBLIC PORT   : READY (TRY FILTERING RAW STATUS_RESOLVED LOGS)`,
   choices: [
     {
       id: 'c1',
-      label: 'Plug into the High Court audit port and filter raw Sector 4 logs for STATUS_RESOLVED',
-      category: 'Technical',
-      timeHint: '+10m',
-      heatHint: 'Low heat',
+      label: 'Step out into the rain toward Node 412 behind the blue tin barricades to inspect the kiosk glass',
+      category: 'Action / Investigate',
+      timeHint: '+20m',
+      heatHint: 'LOW danger',
     },
     {
       id: 'c2',
-      label: 'Query the last 6 months of post-21:30 SELF-CLEARED timings to check for a non-accidental cluster',
-      category: 'Investigate',
+      label: 'Plug into Raghav’s audit port and pull raw STATUS_RESOLVED logs for the last hour',
+      category: 'Tech / Audit',
       timeHint: '+15m',
-      heatHint: 'Low heat',
+      heatHint: 'LOW danger',
     },
     {
       id: 'c3',
-      label: 'Press Raghav on Ananya’s asthma inhaler and ask who holds weekly Phase III utility permits',
-      category: 'Social',
-      timeHint: '+10m',
-      heatHint: 'Minimal heat',
-    },
-    {
-      id: 'c4',
-      label: 'Walk six minutes east in the rain straight to Panic Kiosk Node 412 past the biotech wall',
-      category: 'Physical',
+      label: '"Raghav, hogli bidi green board—Ananya left her asthma inhaler on her pillow. Who signs Phase III barricade permits here?"',
+      category: 'Talk / Kannada Charm',
       timeHint: '+15m',
-      heatHint: '+Heat risk',
+      heatHint: 'LOW danger',
     },
   ],
 };

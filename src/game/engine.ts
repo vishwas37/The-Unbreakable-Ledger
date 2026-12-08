@@ -7,7 +7,10 @@ import {
   OPENING_TURN,
 } from './lore';
 import type {
-  ChapterNumber,
+  ActNumber,
+  CoreClueId,
+  DangerInfo,
+  DangerLevel,
   EndingType,
   EvidenceItem,
   GameState,
@@ -17,10 +20,17 @@ import type {
   ValidatorNode,
 } from './types';
 
-export const DEADLINE_MINUTES = 585; // Thu 23:15 IST -> Fri 09:00 IST = 9h 45m = 585 minutes
+export const DEADLINE_MINUTES = 585; // Thu 11:15 PM -> Fri 09:00 AM = 9h 45m = 585 minutes
 export const QUORUM_TARGET = 22;
 export const HARD_FORK_THRESHOLD = 21;
-export const STORAGE_KEY = 'unbreakable_ledger_save_v2';
+export const STORAGE_KEY = 'unbreakable_ledger_save_v3';
+
+const VALID_CORE_CLUES = new Set<CoreClueId>([
+  'glitch-37s',
+  'bescom-trail',
+  'dark-mirror',
+  'rural-keys',
+]);
 
 export function formatClock(elapsedMinutes: number): string {
   const clamped = Math.max(0, Math.round(elapsedMinutes));
@@ -32,14 +42,22 @@ export function formatClock(elapsedMinutes: number): string {
   return `${isFriday ? 'FRIDAY' : 'THURSDAY'}, ${hh}:${mm} IST`;
 }
 
+export function formatSimpleTime(elapsedMinutes: number): string {
+  const clamped = Math.max(0, Math.round(elapsedMinutes));
+  const totalMinutesFromThuMidnight = 23 * 60 + 15 + clamped;
+  const dayMinutes = totalMinutesFromThuMidnight % (24 * 60);
+  const h24 = Math.floor(dayMinutes / 60);
+  const mm = String(dayMinutes % 60).padStart(2, '0');
+  const suffix = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${String(h12).padStart(2, '0')}:${mm} ${suffix}`;
+}
+
 export function formatShortClock(elapsedMinutes: number): string {
   const clamped = Math.max(0, Math.round(elapsedMinutes));
   const totalMinutesFromThuMidnight = 23 * 60 + 15 + clamped;
   const isFriday = totalMinutesFromThuMidnight >= 24 * 60;
-  const dayMinutes = totalMinutesFromThuMidnight % (24 * 60);
-  const hh = String(Math.floor(dayMinutes / 60)).padStart(2, '0');
-  const mm = String(dayMinutes % 60).padStart(2, '0');
-  return `${isFriday ? 'FRI' : 'THU'} ${hh}:${mm}`;
+  return `${isFriday ? 'FRI' : 'THU'} ${formatSimpleTime(clamped)}`;
 }
 
 export function formatTimeRemaining(elapsedMinutes: number): string {
@@ -49,33 +67,79 @@ export function formatTimeRemaining(elapsedMinutes: number): string {
   return `${h}h ${String(m).padStart(2, '0')}m`;
 }
 
+export function heatToDangerLevel(heat: number): DangerLevel {
+  const h = Math.max(0, Math.min(100, Math.round(heat)));
+  if (h <= 34) return 'LOW';
+  if (h <= 69) return 'MEDIUM';
+  return 'HIGH';
+}
+
+export function dangerLevelToHeat(level: DangerLevel, fallbackHeat: number): number {
+  if (level === 'LOW') return Math.min(30, Math.max(10, fallbackHeat));
+  if (level === 'MEDIUM') return Math.min(65, Math.max(45, fallbackHeat));
+  return Math.min(92, Math.max(78, fallbackHeat));
+}
+
+export function dangerRank(level: DangerLevel): number {
+  if (level === 'HIGH') return 2;
+  if (level === 'MEDIUM') return 1;
+  return 0;
+}
+
+export function getDangerInfo(level: DangerLevel): DangerInfo {
+  if (level === 'LOW') {
+    return {
+      level: 'LOW',
+      label: 'LOW',
+      description: 'Safe to investigate.',
+    };
+  }
+  if (level === 'MEDIUM') {
+    return {
+      level: 'MEDIUM',
+      label: 'MEDIUM',
+      description: 'Prashanth Nair and Directorate SUVs are watching; phone signal may drop.',
+    };
+  }
+  return {
+    level: 'HIGH',
+    label: 'HIGH',
+    description: 'Bengaluru police lookout is active; one bad move means arrest.',
+  };
+}
+
 export function getHeatBand(heat: number): HeatBandInfo {
   const h = Math.max(0, Math.min(100, Math.round(heat)));
-  if (h <= 30) {
+  const level = heatToDangerLevel(h);
+  if (h <= 34) {
     return {
       severity: 'nominal',
-      label: 'Under the Radar',
-      description: 'Directorate telemetry has not flagged your credentials.',
+      level,
+      label: 'LOW',
+      description: 'Safe to investigate.',
     };
   }
-  if (h <= 65) {
+  if (h <= 69) {
     return {
       severity: 'watched',
-      label: 'Watched',
-      description: 'Directorate SUVs patrol nearby; tight-radius signal jammers may activate.',
+      level,
+      label: 'MEDIUM',
+      description: 'Prashanth Nair and Directorate SUVs are watching; phone signal may drop.',
     };
   }
-  if (h <= 89) {
+  if (h <= 94) {
     return {
       severity: 'lookout',
-      label: 'Active Lookout',
-      description: 'Cybercrime FIR live. Highway ANPR gantries and rural interceptors are hunting you.',
+      level,
+      label: 'HIGH',
+      description: 'Bengaluru police lookout is active; one bad move means arrest.',
     };
   }
   return {
     severity: 'compromised',
-    label: 'Compromised',
-    description: 'Emergency Section 66 detention order active. Immediate escape or arrest.',
+    level: 'HIGH',
+    label: 'HIGH',
+    description: 'Detention imminent — Bengaluru interceptors closing in.',
   };
 }
 
@@ -90,7 +154,13 @@ export function countProxyNodes(nodes: ValidatorNode[]): number {
 export function hasNvmeEvidence(evidence: EvidenceItem[]): boolean {
   return evidence.some((e) => {
     const t = e.title.toLowerCase();
-    return t.includes('nvme') || t.includes('parity') || t.includes('sled') || t.includes('drive');
+    return (
+      t.includes('nvme') ||
+      t.includes('parity') ||
+      t.includes('sled') ||
+      t.includes('drive') ||
+      t.includes('dark mirror')
+    );
   });
 }
 
@@ -100,8 +170,11 @@ export function createInitialState(): GameState {
     elapsedMinutes: 0,
     heat: 10,
     peakHeat: 10,
-    chapter: 1,
-    location: 'Sector 4 Command Post',
+    dangerLevel: 'LOW',
+    peakDanger: 'LOW',
+    act: 1,
+    coreClues: [],
+    location: 'Sector 4 Command Post — ನವ-ಸೀಮ // NAVA-SIMA',
     locationId: 'sector-4',
     nodes: INITIAL_VALIDATOR_NODES.map((n) => ({ ...n })),
     evidence: INITIAL_EVIDENCE.map((e) => ({ ...e })),
@@ -126,7 +199,7 @@ export function evaluateEnding(state: GameState): EndingType | null {
   const ananyaSafe =
     state.ananyaStatus === 'rescued' || state.ananyaStatus === 'channapatna_safe';
 
-  // Permanent Systemic Breach Lock (22+ Honest Nodes before 09:00 IST)
+  // THE CRIMSON WALL (Win) or HALF-TRUTH (Partial Win)
   if (state.blockLocked && honest >= QUORUM_TARGET && state.elapsedMinutes <= DEADLINE_MINUTES) {
     if (ananyaSafe && state.captivesStatus === 'secured') {
       return 'TRUE_ENDING';
@@ -134,7 +207,7 @@ export function evaluateEnding(state: GameState): EndingType | null {
     return 'PYRRHIC_VICTORY';
   }
 
-  // Public Hard-Fork Freeze (exactly 21 vs 21 nodes when Block 0xE71C is pushed before 09:00 IST)
+  // Public Hard-Fork Freeze at 21/42 -> HALF-TRUTH
   if (
     state.blockLocked &&
     honest === HARD_FORK_THRESHOLD &&
@@ -146,12 +219,12 @@ export function evaluateEnding(state: GameState): EndingType | null {
     return 'PYRRHIC_VICTORY';
   }
 
-  // Hard deadline reached without locking quorum
+  // BURIED IN GREEN (Clock hits 09:00 AM while board stays green)
   if (state.elapsedMinutes >= DEADLINE_MINUTES) {
     return 'SYSTEMIC_BURIAL_CLOCK';
   }
 
-  // Heat reaches 100% -> Cybercrime FIR detention
+  // BURIED IN GREEN (Caught at HIGH danger)
   if (state.heat >= 100) {
     return 'SYSTEMIC_BURIAL_HEAT';
   }
@@ -159,19 +232,47 @@ export function evaluateEnding(state: GameState): EndingType | null {
   return null;
 }
 
+function mergeCoreClues(existing: CoreClueId[], incoming: CoreClueId[]): {
+  merged: CoreClueId[];
+  added: CoreClueId[];
+} {
+  const seen = new Set<CoreClueId>(existing);
+  const added: CoreClueId[] = [];
+  for (const clue of incoming) {
+    if (VALID_CORE_CLUES.has(clue) && !seen.has(clue)) {
+      seen.add(clue);
+      added.push(clue);
+    }
+  }
+  return { merged: Array.from(seen), added };
+}
+
 export function applyGmResponse(
   prev: GameState,
   playerAction: string,
   payload: GmTurnPayload
 ): GameState {
-  const safeMinutesDelta = Math.max(0, Math.min(90, Math.round(payload.minutesElapsedDelta || 10)));
+  const safeMinutesDelta = Math.max(5, Math.min(120, Math.round(payload.minutesElapsedDelta || 35)));
   const nextElapsed = Math.min(DEADLINE_MINUTES + 15, prev.elapsedMinutes + safeMinutesDelta);
 
-  const safeHeatDelta = Math.max(-25, Math.min(40, Math.round(payload.heatDelta || 0)));
-  const nextHeat = Math.max(0, Math.min(100, prev.heat + safeHeatDelta));
-  const nextPeakHeat = Math.max(prev.peakHeat, nextHeat);
+  const safeHeatDelta = Math.max(-25, Math.min(40, Math.round(payload.heatDelta ?? 0)));
+  let nextHeat = Math.max(0, Math.min(100, prev.heat + safeHeatDelta));
 
-  // Flip any rural proxy nodes that Kavya's action restored to local hardware keys
+  if (payload.dangerLevel) {
+    nextHeat = dangerLevelToHeat(payload.dangerLevel, nextHeat);
+  }
+  if (payload.caughtAtHighDanger) {
+    nextHeat = 100;
+  }
+
+  const nextDanger: DangerLevel = payload.caughtAtHighDanger
+    ? 'HIGH'
+    : payload.dangerLevel ?? heatToDangerLevel(nextHeat);
+  const nextPeakHeat = Math.max(prev.peakHeat, nextHeat);
+  const nextPeakDanger: DangerLevel =
+    dangerRank(nextDanger) > dangerRank(prev.peakDanger) ? nextDanger : prev.peakDanger;
+
+  // Flip any rural proxy nodes that Kavya restored to local hardware keys
   const flippedIds: number[] = [];
   const nextNodes = prev.nodes.map((node) => {
     if (
@@ -190,6 +291,7 @@ export function applyGmResponse(
   });
 
   const nextClock = formatClock(nextElapsed);
+  const nextSimpleTime = formatSimpleTime(nextElapsed);
 
   // Append newly discovered evidence without duplicates
   const existingTitles = new Set(prev.evidence.map((e) => e.title.toLowerCase()));
@@ -206,7 +308,7 @@ export function applyGmResponse(
         id: `ev-${Date.now()}-${nextEvidence.length}`,
         title: cleanTitle,
         category: item.category ?? 'Digital Log',
-        discoveredAt: nextClock,
+        discoveredAt: nextSimpleTime,
         summary: item.summary?.trim() || 'Recovered during the Nava-Sima investigation.',
         citePrompt: `Use "${cleanTitle}" as leverage in my next move.`,
       });
@@ -224,17 +326,16 @@ export function applyGmResponse(
     };
   });
 
-  // Track Ananya, Banyan Ridge captives, and Hash 0x9F4A status
   const nextAnanya = payload.ananyaStatus ?? prev.ananyaStatus;
   let nextCaptives = payload.captivesStatus ?? prev.captivesStatus;
   const nextHash9F4A = payload.hash9F4AStatus ?? prev.hash9F4AStatus;
   const nextBlockLocked = Boolean(prev.blockLocked || payload.blockLocked);
 
-  // Auto-unlock pattern / manifest / hosur flags based on payload or discovered evidence titles
   const allTitlesLower = nextEvidence.map((e) => e.title.toLowerCase()).join(' | ');
   const nextPatternUnlocked = Boolean(
     prev.patternUnlocked ||
       payload.patternUnlocked ||
+      allTitlesLower.includes('37') ||
       allTitlesLower.includes('14') ||
       allTitlesLower.includes('self-clear') ||
       allTitlesLower.includes('status_resolved')
@@ -243,23 +344,52 @@ export function applyGmResponse(
     prev.manifestUnlocked ||
       payload.manifestUnlocked ||
       allTitlesLower.includes('manifest') ||
+      allTitlesLower.includes('dark mirror') ||
       allTitlesLower.includes('node_zero_escrow')
   );
   const nextHosurFound = Boolean(
-    prev.hosurLedgerFound ||
-      payload.hosurLedgerFound ||
-      allTitlesLower.includes('hosur')
+    prev.hosurLedgerFound || payload.hosurLedgerFound || allTitlesLower.includes('hosur')
   );
 
-  // Canonical systemic rule: if ledger blows open before Banyan Ridge captives are secured,
-  // Nair's Tempo Travellers evacuate the captives across the Hosur border.
+  // Infer Core Clues (0..4) from GM payload and discovered evidence/state
+  const inferredClues: CoreClueId[] = [...(payload.unlockedCoreClues ?? [])];
+  if (
+    nextPatternUnlocked ||
+    nextHash9F4A !== 'unminted' ||
+    allTitlesLower.includes('glitch') ||
+    allTitlesLower.includes('node 412')
+  ) {
+    inferredClues.push('glitch-37s');
+  }
+  if (
+    allTitlesLower.includes('bescom') ||
+    allTitlesLower.includes('wattage') ||
+    allTitlesLower.includes('18.4') ||
+    allTitlesLower.includes('plot 9-e') ||
+    payload.locationId === 'plot-9e'
+  ) {
+    inferredClues.push('bescom-trail');
+  }
+  if (nextManifestUnlocked || hasNvmeEvidence(nextEvidence)) {
+    inferredClues.push('dark-mirror');
+  }
+  if (countHonestNodes(nextNodes) >= QUORUM_TARGET || flippedIds.length > 0) {
+    inferredClues.push('rural-keys');
+  }
+
+  const { merged: nextCoreClues, added: addedCoreClues } = mergeCoreClues(
+    prev.coreClues,
+    inferredClues
+  );
+
+  // If ledger blows open before Banyan Ridge captives are secured, captives are moved -> Half-Truth
   if (nextBlockLocked && nextCaptives !== 'secured') {
     nextCaptives = 'moved';
   }
 
-  // Resolve chapter progression (1..5)
-  const rawChapter = payload.chapter ?? payload.act ?? prev.chapter;
-  const nextChapter = Math.min(5, Math.max(prev.chapter, Math.round(rawChapter))) as ChapterNumber;
+  // Resolve 4-Act progression (1..4)
+  const rawAct = payload.act ?? payload.chapter ?? prev.act;
+  const nextAct = Math.min(4, Math.max(prev.act, Math.round(rawAct))) as ActNumber;
 
   // Resolve locationId
   let nextLocationId = prev.locationId;
@@ -284,26 +414,31 @@ export function applyGmResponse(
     turnNumber: nextTurnNumber,
     playerAction,
     clockDisplay: nextClock,
+    simpleTime: nextSimpleTime,
     heat: nextHeat,
+    dangerLevel: nextDanger,
+    cluesCount: nextCoreClues.length,
     honestNodes: honestCount,
     location: payload.location || prev.location,
     evidenceNames: nextEvidence.map((e) => e.title),
     paragraphs:
       payload.paragraphs.length > 0
         ? payload.paragraphs
-        : ['The rain steadies outside Nava-Sima while the ledger holds its breath.'],
+        : ['Rain taps steadily against the glass corridor as you plan your next move.'],
     terminalOutput: payload.terminalOutput || undefined,
-    choices: payload.choices.slice(0, 4),
+    choices: payload.choices.slice(0, 3),
     delta: {
       minutesAdded: safeMinutesDelta,
       heatDelta: safeHeatDelta,
+      dangerLevel: nextDanger,
       nodesFlipped: flippedIds,
       evidenceAdded: addedEvidenceTitles,
+      cluesUnlocked: addedCoreClues,
       ananyaChangedTo: nextAnanya !== prev.ananyaStatus ? nextAnanya : undefined,
       captivesChangedTo: nextCaptives !== prev.captivesStatus ? nextCaptives : undefined,
       hash9F4AChangedTo: nextHash9F4A !== prev.hash9F4AStatus ? nextHash9F4A : undefined,
       blockLocked: nextBlockLocked && !prev.blockLocked ? true : undefined,
-      chapterAdvancedTo: nextChapter > prev.chapter ? nextChapter : undefined,
+      actAdvancedTo: nextAct > prev.act ? nextAct : undefined,
     },
   };
 
@@ -313,7 +448,10 @@ export function applyGmResponse(
     elapsedMinutes: nextElapsed,
     heat: nextHeat,
     peakHeat: nextPeakHeat,
-    chapter: nextChapter,
+    dangerLevel: nextDanger,
+    peakDanger: nextPeakDanger,
+    act: nextAct,
+    coreClues: nextCoreClues,
     location: payload.location || prev.location,
     locationId: nextLocationId,
     nodes: nextNodes,
@@ -342,6 +480,7 @@ export interface TerminalCommandResult {
   isError?: boolean;
   unlockPattern?: boolean;
   unlockManifest?: boolean;
+  unlockClue?: CoreClueId;
 }
 
 export function executeLocalTerminalCommand(
@@ -354,17 +493,17 @@ export function executeLocalTerminalCommand(
   if (!clean || lower === 'help') {
     return {
       output: [
-        'SAKSHI / BESCOM FIELD AUDIT CLI — AVAILABLE QUERIES',
-        '  sakshi --logs 412      Filter High Court mirror for Node 412 STATUS_RESOLVED',
-        '  sakshi --pattern 6m    Query 22-week post-21:30 SELF-CLEARED timings (14-case anomaly)',
-        '  sakshi --clause 11c    Trace Kaveri Civic Cloud Whitefield ASN & 600s failover clause',
-        '  bescom --scan          Read 22:19–22:25 streetlamp 40W->110W wattage ripple',
-        '  bescom --overlay       Stack Jul 14, Aug 29, Oct 11 & tonight onto Service Spine 7',
-        '  bescom --plot 9e       Inspect Plot 9-E uncommissioned sub-meter load (18.4 kW)',
-        '  nvme --carve           Raw hex-carve Plot 9-E NVMe sleds (requires sleds recovered)',
-        '  quorum                 Inspect 42-node tally & priority rural trustees (19, 24, 31, 37)',
-        '  status                 Display clock, chapter, Hash 0x9F4A, and captive telemetry',
-        '  clear                  Clear local terminal scrollback',
+        'ಸಾಕ್ಷಿ // SAKSHI & BESCOM FIELD AUDIT CLI',
+        '  sakshi --logs 412      Filter raw STATUS_RESOLVED for Node 412 (37s Glitch)',
+        '  sakshi --pattern 6m    Query 22-week post-21:30 SELF-CLEARED cluster (14 cases)',
+        '  sakshi --clause 11c    Trace Kaveri Civic Cloud Whitefield ASN & 600s failover',
+        '  bescom --scan          Read 10:19–10:25 PM streetlamp 40W->110W wattage ripple',
+        '  bescom --overlay       Stack 4 nights of trails onto Service Spine 7 -> Plot 9-E',
+        '  bescom --plot 9e       Inspect Plot 9-E uncommissioned sub-meter (18.4 kW)',
+        '  nvme --carve           Hex-carve Plot 9-E NVMe drive (requires drive recovered)',
+        '  quorum                 Inspect 42-node tally & Tumakuru/Mandya/Kolar trustees',
+        '  status                 Show time, Danger level, and 0/4 Core Clues',
+        '  clear                  Clear terminal scrollback',
       ].join('\n'),
     };
   }
@@ -373,34 +512,34 @@ export function executeLocalTerminalCommand(
     const sampleRows = ANOMALOUS_SELF_CLEARS.slice(0, 6)
       .map(
         (r) =>
-          `  ${r.date.padEnd(15)} ${r.kiosk}  DELTA: ${r.deltaSeconds}s  PERMIT: PHASE III OCCLUSION ACTIVE`
+          `  ${r.date.padEnd(18)} ${r.kiosk}  DELTA: ${r.deltaSeconds}s  PERMIT: PHASE III OCCLUSION`
       )
       .join('\n');
     return {
       unlockPattern: true,
+      unlockClue: 'glitch-37s',
       output: [
-        'HIGH COURT MIRROR QUERY :: POST-21:30 SELF-CLEARED CLUSTER (LAST 22 WEEKS)',
-        '  BASELINE ACCIDENTAL BUMPS : 4s – 8s median cancellation curve',
-        '  ANOMALOUS OUTLIER CLUSTER : 14 ENTRIES (ALL BETWEEN 25s AND 50s)',
-        '  SAMPLE DELTAS             : 29s · 41s · 33s · 38s · 44s · 37s (TONIGHT)',
+        'ಸಾಕ್ಷಿ // HIGH COURT MIRROR :: 22-WEEK SELF-CLEARED CLUSTER',
+        '  ACCIDENTAL BUMPS : 4s – 8s median cancellation',
+        '  ANOMALOUS CLUSTER: 14 ENTRIES (ALL BETWEEN 25s AND 50s)',
         sampleRows,
-        '  [... 8 MORE OUTER-RIM KIOSKS LOGGED IN DOSSIER PATTERN TRACKER]',
+        '  [... 8 MORE KIOSKS LOGGED IN DOSSIER]',
         '',
-        'CORRELATION: 14 / 14 sit beside contract-labor hostels & active Phase III blue tin barricades.',
+        'CORE CLUE 1/4: 37s is not a pocket bump—it is enough time to drag a woman’s thumb back onto glass.',
       ].join('\n'),
     };
   }
 
   if (lower.startsWith('sakshi') && (lower.includes('412') || lower.includes('log') || lower.includes('sec9'))) {
     return {
+      unlockClue: 'glitch-37s',
       output: [
-        'HIGH COURT MIRROR :: SECTOR 4 FILTER [STATUS_RESOLVED 22:00–23:00 IST]',
-        '  22:19:04 IST  NODE_412 // HAROHALLI FEEDER EAST // DISTRESS_TRIGGER (4kg panic bar)',
-        '  22:19:04 IST  CAMERA_CONE     SUPPRESSED — ADJACENT PERMIT: PHASE III SMART UTILITY UPGRADE',
-        '  22:19:41 IST  STATUS          SELF-CLEARED (BIOMETRIC_MATCH_99.4% // DELTA: 37.0s)',
-        '  22:19:41 IST  VIDEO_BUFFER    PURGED AUTOMATICALLY (SECTION 9 PRIVACY PROTOCOL)',
+        'ಸಾಕ್ಷಿ // SECTOR 4 FILTER [STATUS_RESOLVED 10:00–11:00 PM]',
+        '  10:19:04 PM  NODE_412 // HAROHALLI FEEDER EAST // DISTRESS_TRIGGER',
+        '  10:19:41 PM  STATUS: SELF-CLEARED (BIOMETRIC_MATCH_99.4% // 37s)',
+        '  10:19:41 PM  VIDEO_BUFFER: PURGED (SECTION 9 PRIVACY LOOPHOLE)',
         '',
-        'ASSESSMENT: 37s is not a pocket bump. It is the time to catch someone running and force her thumb onto glass.',
+        'CLUE LOGGED: The 37-Second Glitch (Node 412).',
       ].join('\n'),
     };
   }
@@ -408,53 +547,47 @@ export function executeLocalTerminalCommand(
   if (lower.startsWith('sakshi') && (lower.includes('11c') || lower.includes('clause') || lower.includes('kaveri'))) {
     return {
       output: [
-        'SAKSHI GOVERNANCE TRACE :: KAVERI CIVIC CLOUD FOUNDATION',
-        '  ASN_OWNER          : KAVERI CIVIC CLOUD FOUNDATION (WHITEFIELD TIER-4 SUBNET)',
-        '  MANAGING TRUSTEE   : SIDDHARTH HEGDE (CHIEF FINANCIAL ARCHITECT, NAVA-SIMA)',
-        '  HOSTED NODES       : 21 Rural Colleges & District NGOs (incl. Nodes 19, 24, 31, 37)',
-        '  CLAUSE 11(c)       : "If designated institutional trustee fails to respond within 600s',
-        '                       of an urgent Tier-1 vote, Managed Host executes automated failover."',
-        '  QUORUM MATH        : 21 Proxy + 1 Directorate = 22/42. Flip 1 -> 21/42 Hard-Fork Freeze;',
-        '                       Flip 2+ -> 22+/42 Permanent Immutable Breach Lock.',
+        'ಸಾಕ್ಷಿ // GOVERNANCE TRACE :: KAVERI CIVIC CLOUD FOUNDATION',
+        '  MANAGING TRUSTEE : SIDDHARTH HEGDE (WHITEFIELD TIER-4 SUBNET)',
+        '  CLAUSE 11(c)     : Free cloud hosting trapdoor — auto-votes after 600s silence.',
+        '  QUORUM MATH      : 21 Proxy + 1 Directorate = 22/42. Wake 2+ rural keys -> 22+ Honest Lock.',
       ].join('\n'),
     };
   }
 
   if (lower.startsWith('bescom') && (lower.includes('overlay') || lower.includes('multi') || lower.includes('spine'))) {
     return {
+      unlockClue: 'bescom-trail',
       output: [
-        'BESCOM MULTI-DATE OVERLAY :: SERVICE SPINE 7 -> NORTHERN BOUNDARY',
-        '  JUL 14 (NODE_305, 33s) : 40W -> 110W ripple north on Service Spine 7 -> PLOT 9-E',
-        '  AUG 29 (NODE_418, 36s) : 40W -> 110W ripple north on Service Spine 7 -> PLOT 9-E',
-        '  OCT 11 (NODE_409, 39s) : 40W -> 110W ripple north on Service Spine 7 -> PLOT 9-E',
-        '  TONIGHT (NODE_412,37s) : 22:20:28 IST slow vehicle (15 km/h) north -> PLOT 9-E',
+        'BESCOM MULTI-DATE OVERLAY :: SERVICE SPINE 7 -> PLOT 9-E',
+        '  JUL 14 / AUG 29 / OCT 11 : 40W -> 110W lamp chains north -> PLOT 9-E',
+        '  TONIGHT (10:20 PM)       : Slow vehicle (15 km/h) north -> PLOT 9-E (18.4 kW)',
         '',
-        'ALL 4 THREADS AVOID EXPRESSWAY ANPR GATES AND TERMINATE AT PLOT 9-E PUMP HOUSE.',
+        'CLUE LOGGED: The BESCOM Trail — all 4 nights converge on Plot 9-E.',
       ].join('\n'),
     };
   }
 
   if (lower.startsWith('bescom') && (lower.includes('9e') || lower.includes('9-e') || lower.includes('plot'))) {
     return {
+      unlockClue: 'bescom-trail',
       output: [
-        'BESCOM SUB-METER :: PLOT 9-E // PHASE IV STORMWATER RETENTION & PUMP HOUSE',
-        '  REGISTRY STATUS    : UNCOMMISSIONED (HALTED 6 MONTHS AGO — BIDADI LAND DISPUTE)',
-        '  REGISTERED OCCUPANCY: ZERO',
-        '  NIGHTLY LOAD (22-04): 18.4 kW (CONTINUOUS FOR PAST 22 WEEKS)',
-        '  PROFILE SIGNATURE  : Industrial AC + local server cluster + tight-radius RF jamming.',
+        'BESCOM SUB-METER :: PLOT 9-E (PHASE IV PUMP HOUSE)',
+        '  REGISTRY STATUS : UNCOMMISSIONED (ZERO REGISTERED OCCUPANCY)',
+        '  NIGHTLY LOAD    : 18.4 kW CONTINUOUS (SERVER RACKS + AC + JAMMER)',
       ].join('\n'),
     };
   }
 
   if (lower.startsWith('bescom')) {
     return {
+      unlockClue: 'bescom-trail',
       output: [
-        'BESCOM SOVEREIGN GREEN-BOND API :: 3,412 STREETLAMPS (10-SEC TELEMETRY)',
-        '  BASELINE IDLE      : 40 W (warm amber / dimmed corridor)',
-        '  MOTION TRIGGER     : 110 W (4000K surgical white cone)',
-        '  22:19:41 IST       : Node 412 (Harohalli Feeder East) pulses 110 W',
-        '  22:20:28 IST       : Chain ripples north behind hoarding onto Service Spine 7 (15 km/h)',
-        '  DESTINATION        : PLOT 9-E (Uncommissioned Phase IV Pump House — 18.4 kW continuous)',
+        'BESCOM GREEN-BOND API :: 3,412 STREETLAMPS (10-SEC TELEMETRY)',
+        '  10:19:41 PM : Node 412 jumps 40W -> 110W',
+        '  10:20:28 PM : Glowing trail crawls north on Service Spine 7 -> PLOT 9-E (18.4 kW)',
+        '',
+        'CLUE LOGGED: The BESCOM Trail.',
       ].join('\n'),
     };
   }
@@ -464,18 +597,18 @@ export function executeLocalTerminalCommand(
       return {
         isError: true,
         output:
-          'USB BRIDGE :: NO NVME PARITY SLEDS DETECTED. Pull Bays 1 & 2 from Rack One at Plot 9-E before the zero-fill purge completes.',
+          'USB BRIDGE :: NO NVME DRIVE DETECTED. Raid Plot 9-E and pull the server drive before Nair’s wipe hits 100%.',
       };
     }
     return {
       unlockManifest: true,
+      unlockClue: 'dark-mirror',
       output: [
-        'RAW HEX-CARVE :: PLOT 9-E NVME PARITY SLEDS (37% UNTOUCHED FLASH)',
-        '  RECOVERED ARCHIVE  : MANIFEST_Q3_Q4.tar (14 names, mold barcodes -> Banyan Ridge Retreat)',
-        '  RECOVERED THREAD   : Signal-bridge mirror // SENDER: NODE_ZERO_ESCROW (Siddharth Hegde)',
-        '  AUG 05 DIRECTIVE   : "One verified Grade-A failure on Sakshi triggers a 240-bps ESG penalty',
-        '                       on the ₹9,500-crore bond. Keep the corridor clean via Kaveri Civic Cloud.',
-        '                       Zero red blocks until Friday 0900. Then burn Plot 9-E to concrete."',
+        'RAW HEX-CARVE :: PLOT 9-E NVME DRIVE (SURVIVING FLASH)',
+        '  MANIFEST_Q3_Q4.tar : Missing women held at BANYAN RIDGE RETREAT (Kanakapura Rd)',
+        '  NODE_ZERO_ESCROW   : Siddharth Hegde — "Zero red blocks before Friday 09:00 AM."',
+        '',
+        'CLUE LOGGED: The Dark Mirror.',
       ].join('\n'),
     };
   }
@@ -488,44 +621,39 @@ export function executeLocalTerminalCommand(
       .filter((n) => n.status === 'cloud_proxy' && n.priorityTarget)
       .map(
         (n) =>
-          `  NODE ${String(n.id).padStart(2, '0')}  ${n.name} (${n.district})\n           Trustee: ${n.trustee} · ${n.landline}`
+          `  NODE ${String(n.id).padStart(2, '0')}  ${n.name} (${n.district}) — ${n.trustee}`
       );
 
     return {
       output: [
-        `SAKSHI 42-NODE QUORUM AUDIT :: ${formatClock(state.elapsedMinutes)}`,
+        `ಸಾಕ್ಷಿ // 42-NODE QUORUM AUDIT :: ${formatSimpleTime(state.elapsedMinutes)}`,
         `  HONEST ACTIVE      : ${honest} / 42`,
-        `  PROXY / DIRECTORATE: ${proxy} / 42`,
-        `  HARD-FORK FREEZE   : 21 / 42 Honest`,
-        `  PERMANENT LOCK     : ${needed === 0 ? '22+ QUORUM SECURED FOR BLOCK 0xE71C' : `NEED +${needed} MORE HONEST NODES`}`,
+        `  CLOUD PROXY / DIR  : ${proxy} / 42`,
+        `  TARGET FOR LOCK    : ${needed === 0 ? '22+ QUORUM SECURED — READY TO TURN WALL CRIMSON' : `WAKE +${needed} RURAL HARDWARE KEYS`}`,
         '',
-        'PRIORITY RURAL TRUSTEES WITH PHYSICAL YUBIKEYS:',
+        'PRIORITY RURAL TRUSTEES:',
         ...(priorityTargets.length > 0
           ? priorityTargets
-          : ['  All four priority rural trustees (Nodes 19, 24, 31, 37) are active on local keys!']),
+          : ['  All four rural trustees (Tumakuru, Mandya, Kolar, Chikkaballapur) are live!']),
       ].join('\n'),
     };
   }
 
   if (lower === 'status' || lower === 'dossier') {
-    const band = getHeatBand(state.heat);
     return {
       output: [
-        `CASE FILE: THE UNBREAKABLE LEDGER // CHAPTER ${state.chapter}`,
-        `  CLOCK              : ${formatClock(state.elapsedMinutes)} (${formatTimeRemaining(state.elapsedMinutes)} until Bond Close)`,
-        `  HEAT               : ${state.heat}% (${band.label})`,
-        `  LOCATION           : ${state.location}`,
-        `  HASH 0x9F4A        : ${state.hash9F4AStatus.toUpperCase()}`,
-        `  ANANYA STATUS      : ${state.ananyaStatus.toUpperCase()}`,
-        `  BANYAN RIDGE (9)   : ${state.captivesStatus.toUpperCase()}`,
-        `  HOSUR LEDGER (5)   : ${state.hosurLedgerFound ? 'RECOVERED' : 'NOT YET FOUND'}`,
-        `  EVIDENCE LOGGED    : ${state.evidence.length} item(s)`,
+        `ಸಾಕ್ಷಿ // SAKSHI | ACT ${state.act}/4 | TIME: ${formatSimpleTime(state.elapsedMinutes)}`,
+        `  DANGER LEVEL       : ${state.dangerLevel} (${getDangerInfo(state.dangerLevel).description})`,
+        `  CORE CLUES FOUND   : ${state.coreClues.length} / 4`,
+        `  HONEST NODES       : ${countHonestNodes(state.nodes)} / 42`,
+        `  ANANYA             : ${state.ananyaStatus.toUpperCase()}`,
+        `  BANYAN RIDGE       : ${state.captivesStatus.toUpperCase()}`,
       ].join('\n'),
     };
   }
 
   return {
-    output: `Unrecognized local query "${clean}". Type "help" for forensic CLI commands, or submit directly in the Narrative Action bar to perform it in-world.`,
+    output: `Unknown command "${clean}". Type "help" for forensic queries, or enter your move in the narrative bar.`,
     isError: true,
   };
 }
@@ -537,7 +665,7 @@ export function serializeState(state: GameState): string {
 export function deserializeState(raw: string | null): GameState | null {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<GameState> & { act?: number };
+    const parsed = JSON.parse(raw) as Partial<GameState> & { chapter?: number };
     if (
       typeof parsed !== 'object' ||
       parsed === null ||
@@ -548,11 +676,15 @@ export function deserializeState(raw: string | null): GameState | null {
       return null;
     }
     const base = createInitialState();
-    const migratedChapter = (parsed.chapter ?? parsed.act ?? 1) as ChapterNumber;
+    const migratedAct = (parsed.act ?? parsed.chapter ?? 1) as ActNumber;
+    const migratedHeat = typeof parsed.heat === 'number' ? parsed.heat : base.heat;
     return {
       ...base,
       ...parsed,
-      chapter: Math.min(5, Math.max(1, migratedChapter)) as ChapterNumber,
+      act: Math.min(4, Math.max(1, migratedAct)) as ActNumber,
+      dangerLevel: parsed.dangerLevel ?? heatToDangerLevel(migratedHeat),
+      peakDanger: parsed.peakDanger ?? heatToDangerLevel(parsed.peakHeat ?? migratedHeat),
+      coreClues: Array.isArray(parsed.coreClues) ? parsed.coreClues : [],
     };
   } catch {
     return null;
@@ -561,30 +693,30 @@ export function deserializeState(raw: string | null): GameState | null {
 
 export function exportTranscriptText(state: GameState): string {
   const lines: string[] = [
-    'THE UNBREAKABLE LEDGER — NAVA-SIMA INVESTIGATION TRANSCRIPT',
-    `Exported at: ${formatClock(state.elapsedMinutes)} | Final Heat: ${state.heat}% | Quorum: ${countHonestNodes(state.nodes)}/42 Honest`,
+    'ಸಾಕ್ಷಿ // THE UNBREAKABLE LEDGER — SIMPLE + KANNADA EDITION TRANSCRIPT',
+    `Exported: ${formatShortClock(state.elapsedMinutes)} | Danger: ${state.dangerLevel} | Clues: ${state.coreClues.length}/4 | Quorum: ${countHonestNodes(state.nodes)}/42`,
     '='.repeat(72),
     '',
   ];
 
   for (const turn of state.turns) {
     if (turn.playerAction) {
-      lines.push(`> KAVYA MENON: ${turn.playerAction}`);
+      lines.push(`> KAVYA: ${turn.playerAction}`);
       lines.push('');
     }
     lines.push(
-      `[ CLOCK: ${turn.clockDisplay} | HEAT: ${turn.heat}% | QUORUM: ${turn.honestNodes}/42 Honest | LOCATION: ${turn.location} ]`
+      `[ ಸಾಕ್ಷಿ // SAKSHI | TIME: ${turn.simpleTime} | DANGER: ${turn.dangerLevel} | CLUES: ${turn.cluesCount}/4 ]`
     );
-    lines.push(`[ EVIDENCE: ${turn.evidenceNames.join(', ')} ]`);
+    lines.push(`[ LOCATION: ${turn.location} ]`);
     lines.push('');
     for (const p of turn.paragraphs) {
       lines.push(p);
       lines.push('');
     }
     if (turn.terminalOutput) {
-      lines.push('--- TERMINAL OUTPUT ---');
+      lines.push('--- SCREEN / LOG ---');
       lines.push(turn.terminalOutput);
-      lines.push('-----------------------');
+      lines.push('--------------------');
       lines.push('');
     }
   }

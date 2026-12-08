@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowRight, AlertCircle, RotateCcw } from 'lucide-react';
+import { CORE_CLUES } from '../game/lore';
 import type { TurnChoice, TurnEntry } from '../game/types';
 
 interface NarrativeFeedProps {
@@ -39,7 +40,7 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
     prevTurnCountRef.current = turns.length;
   }, [turns.length, isSubmitting]);
 
-  // Keyboard shortcuts: 1-4 selects tactical choices when input is not focused, '/' focuses input
+  // Keyboard shortcuts: 1-3 selects choices when input is not focused, '/' focuses terminal query
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (disabled || isSubmitting) return;
@@ -78,17 +79,16 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
   };
 
   const categoryColor = (cat: TurnChoice['category']) => {
-    switch (cat) {
-      case 'Technical':
-        return 'text-emerald-400';
-      case 'Physical':
-        return 'text-red-400';
-      case 'Social':
-        return 'text-amber-400';
-      default:
-        return 'text-slate-300';
+    const lower = cat.toLowerCase();
+    if (lower.includes('tech') || lower.includes('audit')) return 'text-emerald-400';
+    if (lower.includes('talk') || lower.includes('kannada') || lower.includes('soc')) {
+      return 'text-amber-400';
     }
+    if (lower.includes('phys')) return 'text-red-400';
+    return 'text-slate-200';
   };
+
+  const clueTitleById = (id: string) => CORE_CLUES.find((c) => c.id === id)?.title ?? id;
 
   return (
     <section
@@ -100,6 +100,13 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
         <div className="mx-auto w-full max-w-[740px] space-y-9">
           {turns.map((turn, idx) => {
             const isLatest = idx === turns.length - 1;
+            const dangerTone =
+              turn.dangerLevel === 'HIGH'
+                ? 'text-red-400'
+                : turn.dangerLevel === 'MEDIUM'
+                ? 'text-amber-400'
+                : 'text-emerald-400';
+
             return (
               <article
                 key={turn.id}
@@ -111,49 +118,44 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
                 {/* Player Action Echo */}
                 {turn.playerAction && (
                   <div className="font-telemetry text-xs text-slate-400 break-words">
-                    <span className="text-emerald-400">Kavya Menon</span>{' '}
+                    <span className="text-emerald-400">Kavya</span>{' '}
                     <span aria-hidden="true">·</span>{' '}
                     <span className="text-slate-200">{turn.playerAction}</span>
                   </div>
                 )}
 
-                {/* Mandatory Turn HUD Stamp */}
+                {/* Canonical Simple + Kannada Edition Turn HUD Stamp */}
                 <div className="w-full rounded border border-slate-800/90 bg-[#10151C] px-3 py-2.5 font-telemetry text-[11px] sm:text-[11.5px] leading-relaxed text-slate-300 break-words">
                   <div>
-                    [ CLOCK: <span className="text-slate-100">{turn.clockDisplay}</span> | HEAT:{' '}
-                    <span
-                      className={
-                        turn.heat >= 66
-                          ? 'text-red-400'
-                          : turn.heat >= 31
-                          ? 'text-amber-400'
-                          : 'text-emerald-400'
-                      }
-                    >
-                      {turn.heat}%
-                    </span>{' '}
-                    | QUORUM: <span className="text-slate-100">{turn.honestNodes}/42 Honest</span> |
-                    LOCATION: <span className="text-slate-100">{turn.location}</span> ]
+                    [ <span className="text-emerald-400 font-semibold">ಸಾಕ್ಷಿ // SAKSHI</span> |
+                    TIME: <span className="text-slate-100">{turn.simpleTime}</span> | DANGER:{' '}
+                    <span className={`font-semibold ${dangerTone}`}>{turn.dangerLevel}</span> |
+                    CLUES:{' '}
+                    <span className="text-slate-100 font-semibold">{turn.cluesCount}/4</span> ]
                   </div>
                   <div className="text-slate-400 mt-0.5 break-words">
-                    [ EVIDENCE:{' '}
-                    {turn.evidenceNames.length > 0 ? turn.evidenceNames.join(', ') : 'None logged'} ]
+                    [ LOCATION: <span className="text-slate-200">{turn.location}</span> ]
                   </div>
                 </div>
 
-                {/* State Delta Summary (when meaningful changes occurred) */}
+                {/* State Delta Summary */}
                 {turn.delta && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-telemetry text-xs text-slate-400">
-                    <span>+{turn.delta.minutesAdded}m elapsed</span>
-                    {turn.delta.heatDelta !== 0 && (
+                    <span>+{turn.delta.minutesAdded}m</span>
+                    {turn.delta.actAdvancedTo && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span
-                          className={
-                            turn.delta.heatDelta > 0 ? 'text-amber-400' : 'text-emerald-400'
-                          }
-                        >
-                          {turn.delta.heatDelta > 0 ? `+${turn.delta.heatDelta}%` : `${turn.delta.heatDelta}%`} Heat
+                        <span className="text-slate-100 font-semibold">
+                          Act {turn.delta.actAdvancedTo}
+                        </span>
+                      </>
+                    )}
+                    {turn.delta.cluesUnlocked.length > 0 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-emerald-400 font-medium">
+                          Clue Unlocked:{' '}
+                          {turn.delta.cluesUnlocked.map(clueTitleById).join(', ')}
                         </span>
                       </>
                     )}
@@ -161,38 +163,8 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
                       <>
                         <span aria-hidden="true">·</span>
                         <span className="text-emerald-400">
-                          Restored Node{turn.delta.nodesFlipped.length > 1 ? 's' : ''}{' '}
+                          Rural Key{turn.delta.nodesFlipped.length > 1 ? 's' : ''} Active: Node{' '}
                           {turn.delta.nodesFlipped.join(', ')}
-                        </span>
-                      </>
-                    )}
-                    {turn.delta.evidenceAdded.length > 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-slate-200">
-                          Logged: {turn.delta.evidenceAdded.join(', ')}
-                        </span>
-                      </>
-                    )}
-                    {turn.delta.chapterAdvancedTo && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-slate-100 font-semibold">
-                          Chapter {turn.delta.chapterAdvancedTo}
-                        </span>
-                      </>
-                    )}
-                    {turn.delta.hash9F4AChangedTo && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span
-                          className={
-                            turn.delta.hash9F4AChangedTo === 'archived_by_proxy'
-                              ? 'text-red-400'
-                              : 'text-emerald-400'
-                          }
-                        >
-                          Hash 0x9F4A: {turn.delta.hash9F4AChangedTo.replace(/_/g, ' ')}
                         </span>
                       </>
                     )}
@@ -221,14 +193,14 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
                   </div>
                 )}
 
-                {/* Atmospheric Narrative Prose */}
-                <div className="space-y-4 font-narrative text-[15.5px] sm:text-[16.5px] leading-[1.72] text-[#E6EDF3] break-words">
+                {/* Punchy Bengaluru Noir Narrative Prose */}
+                <div className="space-y-4 font-narrative text-[16px] sm:text-[17px] leading-[1.74] text-[#E6EDF3] break-words">
                   {turn.paragraphs.map((para, pIdx) => (
                     <p key={pIdx}>{para}</p>
                   ))}
                 </div>
 
-                {/* Optional Monospace Terminal / System Output */}
+                {/* Optional 2-3 Line Screen / Log Readout */}
                 {turn.terminalOutput && (
                   <pre className="w-full max-w-full overflow-x-auto whitespace-pre-wrap break-words sm:whitespace-pre rounded border border-slate-800 bg-[#080B0E] p-3.5 sm:p-4 font-telemetry text-[11px] sm:text-xs leading-relaxed text-emerald-300/95">
                     <code>{turn.terminalOutput}</code>
@@ -246,7 +218,7 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
               className="border-t border-slate-800/80 pt-6 space-y-3"
             >
               <p className="font-telemetry text-xs text-emerald-400">
-                Synchronizing Sakshi telemetry and advancing Nava-Sima clock…
+                Updating ಸಾಕ್ಷಿ // Sakshi ledger &amp; advancing Nava-Sima clock…
               </p>
               <div className="space-y-2.5 animate-pulse">
                 <div className="h-3.5 w-11/12 rounded bg-slate-800/70" />
@@ -256,7 +228,7 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
             </div>
           )}
 
-          {/* Honest Error Banner (never masks upstream errors) */}
+          {/* Honest Error Banner */}
           {errorMessage && !isSubmitting && (
             <div
               role="alert"
@@ -281,40 +253,47 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
         </div>
       </div>
 
-      {/* Bottom Tactical Choice & Custom Action Deck */}
+      {/* Bottom 3-Choice Deck + Freeform Move Input */}
       <div className="shrink-0 min-w-0 w-full border-t border-slate-800/90 bg-[#0E1318] px-4 py-3 sm:px-8 sm:py-3.5">
         <div className="mx-auto w-full max-w-[740px] space-y-2.5">
-          {/* 3-4 Tactical Choices */}
           {latestTurn && latestTurn.choices.length > 0 && !disabled && (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {latestTurn.choices.map((choice, idx) => (
-                <button
-                  key={choice.id}
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => onSubmitAction(choice.label)}
-                  className="group min-w-0 flex flex-col justify-between gap-1 rounded border border-slate-800 bg-[#131920] px-3 py-2 text-left hover:border-emerald-600/70 hover:bg-[#17202A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-between gap-2 font-telemetry text-[11px]">
-                    <span className={categoryColor(choice.category)}>
-                      [{idx + 1}] {choice.category}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between font-telemetry text-[11px] text-slate-400">
+                <span>What do you do?</span>
+                <span className="hidden sm:inline text-slate-500">Keys 1–3 · / for terminal</span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {latestTurn.choices.map((choice, idx) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => onSubmitAction(choice.label)}
+                    className="group min-w-0 flex flex-col justify-between gap-1.5 rounded border border-slate-800 bg-[#131920] px-3 py-2.5 text-left hover:border-emerald-600/70 hover:bg-[#17202A] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2 font-telemetry text-[11px]">
+                      <span className={categoryColor(choice.category)}>
+                        [{idx + 1}] {choice.category}
+                      </span>
+                    </div>
+                    <span className="text-[13px] leading-snug text-slate-200 group-hover:text-white break-words">
+                      {choice.label}
                     </span>
-                    <span className="text-slate-500 whitespace-nowrap">
-                      {[choice.timeHint, choice.heatHint].filter(Boolean).join(' · ')}
-                    </span>
-                  </div>
-                  <span className="text-[13px] leading-snug text-slate-200 group-hover:text-white break-words">
-                    {choice.label}
-                  </span>
-                </button>
-              ))}
+                    {(choice.timeHint || choice.heatHint) && (
+                      <span className="font-telemetry text-[10.5px] text-slate-500">
+                        {[choice.timeHint, choice.heatHint].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* Custom Action / Terminal Command Input */}
+          {/* Custom Action / Kannada Reply / Terminal Command Input */}
           <form onSubmit={handleFormSubmit} className="flex items-center gap-2">
             <label htmlFor="kavya-action-input" className="sr-only">
-              Enter custom action or terminal command
+              Type your own move or terminal command
             </label>
             <input
               ref={inputRef}
@@ -323,7 +302,7 @@ export const NarrativeFeed: React.FC<NarrativeFeedProps> = ({
               value={draftInput}
               disabled={isSubmitting || disabled}
               onChange={(e) => onDraftInputChange(e.target.value)}
-              placeholder="Type any custom action, question, or /sakshi /bescom terminal query…"
+              placeholder="Or type your own move, Kannada dialogue, or /sakshi /bescom query…"
               className="min-w-0 flex-1 rounded border border-slate-700/90 bg-[#0A0D10] px-3.5 py-2.5 font-telemetry text-xs sm:text-[13px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-50"
             />
             <button

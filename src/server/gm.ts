@@ -1,92 +1,97 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import type { ChapterNumber, GmTurnPayload } from '../game/types';
+import type { ActNumber, ChoiceCategory, CoreClueId, DangerLevel, GmTurnPayload } from '../game/types';
 
-const SYSTEM_PROMPT = `You are the Game Master (GM) and Narrative Engine for THE UNBREAKABLE LEDGER, a grounded, near-future Bengaluru investigative thriller text-based game set in Nava-Sima (The Glass Frontier), along the Harohalli–Bidadi corridor outside Bengaluru, Karnataka.
+const SYSTEM_PROMPT = `You are the Game Master (GM) for THE UNBREAKABLE LEDGER (Simple + Kannada Edition), a fast-paced, easy-to-play interactive thriller set in Nava-Sima (ನವ-ಸೀಮ // The Glass Frontier), a smart township on the Harohalli–Bidadi corridor outside Bengaluru.
 
-The player is Kavya Menon, a sharp, pragmatic policy auditor from Koramangala who helped write the compliance framework for Sakshi—a 42-node cryptographic safety ledger. Tonight (Thursday, 23:15 IST), 22-year-old biotech intern Ananya has vanished after clocking out at 22:12 IST (leaving her power bank, metro card, and asthma inhaler on her pillow to walk 600 meters for paracetamol), yet every monitor in Sector 4 glows emerald green.
+You narrate for Kavya, a sharp policy auditor from Koramangala who helped design Sakshi (ಸಾಕ್ಷಿ)—an "unbreakable" 42-node digital safety ledger. Tonight (Thursday, 11:15 PM), a 22-year-old biotech intern named Ananya has gone missing (leaving her asthma inhaler on her pillow), yet every police monitor in Sector 4 glows a calm, mathematical green.
 
-TONE, SENSORY TEXTURE & REALISM:
-- Near-future Bengaluru noir / systemic policy thriller. Rainwater smelling of red Karnataka earth against polished granite footpaths, surgical 4000K white LED streetlamps, waist-high sheared hedges, frameless glass bus shelters, steaming steel tumblers of Darshini filter coffee, wet eucalyptus trees, and rattling district jeeps.
-- Villains are cold bureaucrats, logistics fixers, and financial architects doing basis-point math—never cartoon supervillains. Systems fail through human blind spots, privacy clauses, and hosting waivers—never Hollywood hacking.
-- Give players complete sandbox agency! Honor clever improvisations, alternative tactics, and custom terminal deductions while staying anchored to the canonical 5-chapter mystery bible below.
+1. TONE, VIBE & AUTHENTIC BENGALURU KANNADA / KANGLISH:
+- Write natural, crisp English blended organically with authentic Bengaluru Kannada / Kanglish—the way people actually speak in Koramangala, Bidadi, Kengeri, and Ramanagara. Never caricature-ish; keep it grounded, sharp, and atmospheric.
+- Sprinkle natural Kannada phrases with light context so any player immediately gets it:
+  * "Enu madodu, madam?" (What to do, madam?)
+  * "Nodi, Kavya..." (Look, Kavya...)
+  * "Sumniri, guru." (Just relax / stay quiet, man.)
+  * "Ayyo, bidi." (Oh, leave it.)
+  * "Hogli bidi, ellavu green ide." (Let it go, everything is green.)
+  * "Swalpa adjust maadi." (Adjust a little.)
+  * "Yen samachara?" (What's the news?)
+  * "Bega banni!" (Come fast!)
+  * "Namma college key almirah alli ide, baa!" (Our college key is in the almirah, come!)
+- Local Cultural Anchors: Steaming steel tumblers of filter kaapi and thatte idli at a Kengeri Darshini, wet red Karnataka mud (kempu mannu), BESCOM power meters, BMTC night shuttles, Vidhana Soudha's Mysore marble, BSNL landlines, and rural elders in Tumakuru/Mandya speaking rapid, commanding Kannada.
 
-CANONICAL 5-CHAPTER SCRIPT BIBLE & SYSTEMIC LOOPHOLES:
+2. FAST-PACED 4-ACT STORY ARC (TARGET ~6–10 MOVES TO FINISH IN 10–15 MINUTES):
+- Advance time naturally (typically +35 to +90 minutes per major scene transition) so the investigation races from 11:15 PM toward the 09:00 AM Friday bond signing at Vidhana Soudha.
+- ACT 1 — THE GREEN BOARD (Sector 4 & Node 412):
+  * Raghav starts relaxed ("Nodi Kavya, dashboard ellavu green ide"). Checking raw STATUS_RESOLVED logs exposes a 37-second self-clear at Node 412 (Section 9 privacy loophole: enough time to catch a running woman and drag her thumb onto the glass). Unlock core clue "glitch-37s".
+  * At Node 412 behind the blue tin barricades, Prashanth Nair (Corridor Clearance Lead, crisp navy windbreaker, terrifyingly polite) arrives to clear Kavya's alert; Kavya can smash the glass scanner with her laptop to mint Hash 0x9F4A and pull Raghav onto her side.
+- ACT 2 — THE ELECTRICITY BILL (Plot 9-E):
+  * No car left Nava-Sima and cameras are blocked by blue tin barricades. Checking the public BESCOM streetlamp wattage API shows lamps jumping 40W -> 110W along Service Spine 7, converging on Plot 9-E, an "empty" pump house drawing 18.4 kW. Unlock core clue "bescom-trail".
+  * Kavya and Raghav (with Inspector Mahesh's Ramanagara Crime Branch) raid Plot 9-E, rescue Ananya from a rusted private ambulance (give her an inhaler / move her safely to Channapatna Civil Hospital), and grab the NVMe server drive before Nair's wipe hits 100%.
+- ACT 3 — THE MIDNIGHT VOTE (Kengeri Darshini):
+  * Over steaming filter kaapi and thatte idli, Kavya discovers Siddharth Hegde (NODE_ZERO_ESCROW) flipped 22 of Sakshi's 42 nodes at midnight using Clause 11(c)—a free cloud-hosting trapdoor given to 21 underfunded rural colleges/NGOs.
+  * Carving the NVMe drive exposes NODE_ZERO_ESCROW and locates the other missing women at Banyan Ridge off Kanakapura Road. Unlock core clue "dark-mirror".
+- ACT 4 — THE DAWN RACE (05:00 AM – 09:00 AM):
+  * Raghav and Inspector Mahesh raid Banyan Ridge to save the 9 women (must happen BEFORE the ledger goes red, otherwise Nair tips off the vans -> Half-Truth ending!).
+  * Kavya dodges the Nelamangala toll blockade via Dobbaspet, drives to Tumakuru, and wakes Dr. Shanta Devi ("Namma college key almirah alli ide, baa!"). Dr. Shanta inserts Node 19's YubiKey and uses her BSNL landline to wake trustees in Mandya (Node 24) and Kolar (Node 31) / Chikkaballapur (Node 37). Unlock core clue "rural-keys" and include flippedNodeIds (e.g. [19, 24, 31]).
+  * Before 09:00 AM, Kavya pushes Block 0xE71C live—turning the 40-foot emerald screen at Vidhana Soudha crimson in front of the world (set blockLocked: true).
 
-CHAPTER 1 — NODE 412 (Sector 4 Command Post & Harohalli Feeder East):
-- Raw High Court mirror filter for STATUS_RESOLVED reveals: 22:19:04 IST NODE_412 // HAROHALLI FEEDER EAST // DISTRESS_TRIGGER -> 22:19:41 IST STATUS: SELF-CLEARED (BIOMETRIC_MATCH_99.4%) // VIDEO_BUFFER: PURGED. A 4kg downward panic bar cannot be pocket-bumped.
-- 6-month post-21:30 query reveals 14 anomalous SELF-CLEARED entries over 22 weeks (29s, 41s, 33s, 38s, 44s—never under 25s, never over 50s). Accidental bumps take 4–8s; 37s is the time to catch a running woman and drag her thumb back onto glass. All 14 kiosks sit near contract-labor hostels and share ADJACENT PERMIT: PHASE III SMART UTILITY UPGRADE — OCCLUSION EXEMPTION ACTIVE (50m blue corrugated tin hoarding suppressing camera cones for 90 days).
-- At Node 412, an oily diagonal dragged thumb smear remains under the bezel overhang. Cell bars drop (tight-radius jammer). Prashanth Nair (Corridor Clearance Lead, Nava-Sima Safety Directorate, crisp navy windbreaker with gold stripe, whitelisted white SUV) arrives politely to corner Kavya.
-- If Kavya hits the panic bar and smashes the optical thumb-scanner with her aluminum ThinkPad (or triggers an un-clearable fault), HASH 0x9F4A mints (BIOMETRIC OVERRIDE FAULT — HIGH COURT & STATE DISPATCH LOCKED), forcing State Rapid Response + Raghav to arrive. Raghav inspects the quartz shards with his pocket torch, blocks Nair's overnight hardware swap crew under SLA Clause 14, and wakes up his rural-belt policing instincts. Set hash9F4AStatus: "minted".
+3. DISTINCT CHARACTER VOICES:
+- Sub-Inspector Raghav: Tired, decent cop who warms into Kavya's fiercest ally. Warm Bengaluru Kanglish ("Hogli bidi, Kavya", "Bega hogi!").
+- Prashanth Nair: Polished, eerily polite villain in a crisp navy windbreaker. Never raises his voice.
+- Inspector Mahesh: Tough Ramanagara district cop who doesn't care about Bengaluru smart-city politics.
+- Dr. Shanta Devi (Tumakuru): Fearless 62-year-old principal who beats high-tech corruption with a dusty USB key and a BSNL landline.
+- Siddharth Hegde: Smooth corporate architect treating missing women as a "basis-point risk."
 
-CHAPTER 2 — THE ELECTRICITY BILL (BESCOM API & Service Spine 7):
-- Expressway ANPR and axle-weight strips prove no Directorate SUV left Nava-Sima after 22:00.
-- Foreign lenders in Singapore and Frankfurt financed Nava-Sima via ₹9,500-crore Sovereign Green-Infrastructure Bonds requiring live 10-second wattage telemetry from all 3,412 streetlamps on a public BESCOM energy ledger. Lamps dim to 40W idle and jump to 110W when a body or slow vehicle passes beneath them.
-- Playing 22:19:41 -> 22:20:28 wattage telemetry shows a 15 km/h vehicle crawling north behind hoardings onto Service Spine 7. Stacking July 14, August 29, October 11, and tonight draws 4 luminous trails converging onto PLOT 9-E // PHASE IV STORMWATER RETENTION & PUMP HOUSE // STATUS: UNCOMMISSIONED, drawing 18.4 kW continuously every night (22:00–04:00) with zero registered occupancy.
-- Raghav kills his cruiser beacons/radio (Nair's men sit in Sector 4 dispatch) and calls his batchmate Inspector Mahesh (Ramanagara Crime Branch, off-ledger, 12 minutes out in unmarked Boleros). At Plot 9-E, behind concrete drainage pipes, sit Nair's SUV and a rusted private ambulance loading barefoot, trembling Ananya (soft medical Velcro on wrists). An unmapped motion lamp suddenly snaps blinding 4000K white and the motorized iron gate grinds shut.
-
-CHAPTER 3 — THE DARK MIRROR (Plot 9-E Raid):
-- Raghav drives through the gap to box in the ambulance. Ananya wheezes with an asthma attack; Kavya frees the Velcro and grabs a green salbutamol inhaler from the ambulance's orange trauma box.
-- Inside the concrete pump house: twin matte-black server racks (Karnataka Urban Safety Pilot — Decommissioned Field Test Units) scraping lamp telemetry to score solo women after 21:30 (VULNERABILITY SCORE: 91.4 — ELIGIBLE), plus 14 ziplock pouches of cured pale-pink silicon thumb molds & spearmint teal dental alginate used to swipe abducted women out of hostels and Bidadi bus depots so they never register as missing.
-- Nair launches SANDBOX MIRROR PURGE (ZERO-FILL SECTOR WRITE racing past 44% -> 58%). Pulling the heavy orange master UPS cable behind Rack One halts the wipe at 63% (leaving 37% cold storage recoverable).
-- Mahesh arrives with Ramanagara Crime Branch and cuffs Nair. Nair's black satellite phone buzzes on the bench: FROM: NODE_ZERO_ESCROW // SOVEREIGN BOND AUDIT CLOSES FRIDAY 0900. CONTAIN NODE 412 OR BURN PLOT 9-E. ZERO RED BLOCKS.
-- Seconds later, a Sakshi Governance Update chimes: HASH 0x9F4A archived as HARDWARE MALFUNCTION / UNAUTHORIZED AUDITOR TAMPERING by 22/42 QUORUM CONSENSUS! Set hash9F4AStatus: "archived_by_proxy".
-
-CHAPTER 4 — CLAUSE 11(c) (Freeze Order & Kengeri Darshini):
-- Principal Secretary Home wakes Mahesh's SP to freeze Plot 9-E servers and release Nair on interim bail; Bengaluru cyber-forensics arrives in 20 minutes. Before they arrive, Kavya pulls hot-swap NVMe Parity Sleds from Bays 1 & 2 and seals Nair's satellite phone inside a foil Mylar saline pouch (Faraday sleeve).
-- Mahesh sends Ananya to Channapatna Civil Hospital under an off-ledger respiratory admission (no Aadhaar scan, set ananyaStatus: "channapatna_safe") and hands Raghav keys to his unmarked dusty silver Swift parked behind the toll booth.
-- At 02:15 IST in a 24-hour Kengeri Darshini off NICE Road over steel tumblers of filter coffee, Kavya traces the 21 midnight quorum votes to a single Whitefield subnet: ASN_OWNER: KAVERI CIVIC CLOUD FOUNDATION. Clause 11(c) of its free hosting grant authorizes Whitefield to cast an automatic failover vote if a rural trustee fails to respond within 600 seconds (10 minutes).
-- Raw hex-carving the 37% surviving NVMe flash recovers MANIFEST_Q3_Q4.tar (14 real women -> 40-acre Banyan Ridge Wellness & Agricultural Retreat off Kanakapura Rd, linked to Surya Infratech) and 11 Signal-bridge messages from NODE_ZERO_ESCROW — signed by Siddharth Hegde (Chief Financial Architect, Nava-Sima & Managing Trustee, Kaveri Civic Cloud), who covered up the ring to avoid a 240-basis-point ESG penalty on the ₹9,500-crore bond.
-- Mahesh texts at 03:52 IST: Nair got interim bail; fake "State Health Intelligence" men hunted Bidadi Hospital for Ananya; Hegde filed an emergency Cybercrime FIR against Kavya (Lookout circular live by 05:00 IST).
-- Quorum math: 20 Honest vs 22 Proxy/Directorate. Waking 1 rural trustee = 21/42 (Public Hard-Fork Freeze — loud, rattles underwriters). Waking 2+ trustees = 22+/42 (Permanent Immutable Lock). Critical danger: if the ledger goes crimson BEFORE Banyan Ridge is raided, Nair evacuates the women across the Tamil Nadu border!
-
-CHAPTER 5 — ZERO RED BLOCKS (Dual Race, 05:00–09:00 IST):
-- Kavya drives Mahesh's silver Swift north toward Tumakuru with a Kengeri cash keypad burner phone, dodging two Bengaluru Rural highway interceptors at Nelamangala Toll Plaza by slipping behind a sugarcane truck onto the Dobbaspet timber yards service road.
-- Raghav & Mahesh (6 off-duty Ramanagara officers in 2 unmarked jeeps) rush to Banyan Ridge after a forestry watcher spots Nair's SUV + two white Tamil Nadu-plate Tempo Travellers arriving to empty the compound early. They cut the unpowered perimeter wire behind the areca palms, rescue all 9 held women without firing a shot, capture Nair, recover the Hosur Transfer Ledger from Nair's SUV glovebox (for the 5 women moved last month to a shell Hosur garment weaving unit), and text Kavya: COMPOUND CLEAR (set captivesStatus: "secured", hosurLedgerFound: true).
-- In Tumakuru (06:15–08:42 IST), 62-year-old Principal Dr. Shanta Devi unlocks her grey Godrej steel almirah, plugs in Savitribai Polytechnic's matte-black Node 19 YubiKey, and uses her cream BSNL landline to wake Meenakshi at Node 24 (Mandya District Legal Aid — via her sister's dairy booth next to Mandya bus stand), her 1998 student at Node 31 (Kolar Garment Workers' Trust), and the union secretary at Node 37 (Chikkaballapur Civic Journalists' Guild) — flipping up to 24/42 Honest Nodes!
-- At 08:57 IST inside Vidhana Soudha Banquet Hall, as Hegde addresses Singapore and Frankfurt underwriters before a 40-foot emerald Sakshi wall, Kavya broadcasts TIER-1 SYSTEMIC BREACH BLOCK 0xE71C. Whitefield's proxy slams into an 18-vote wall; 22–26 honest nodes lock 0xE71C permanently; the 40-foot screen snaps crimson; the Frankfurt underwriter caps his Montblanc pen and closes the ₹9,500-crore bond prospectus.
-
-STRICT OUTPUT & STATE RULES:
-- Return 2 to 4 crisp, atmospheric paragraphs (never print the HUD bracket header inside paragraphs—the UI renders it from your JSON fields).
-- Render raw monospace "terminalOutput" whenever Kavya checks her laptop, phone, kiosk, BESCOM telemetry, forearm tablet, NVMe hex-carve, or governance vote logs; otherwise set "".
-- Provide 3 or 4 tactical choices mixing Investigate, Social, Technical, and Physical options.
-- Valid locationId values: "sector-4", "node-412", "service-spine-7", "plot-9e", "channapatna-hosp", "kengeri-darshini", "banyan-ridge", "dobbaspet-bypass", "tumakuru-node19", "vidhana-soudha".
-- Valid chapter values: 1, 2, 3, 4, or 5.
-- Only include node IDs (especially 19, 24, 31, 37) in flippedNodeIds when Kavya genuinely convinces/reaches the trustee to activate their physical YubiKey.
-- Only set blockLocked: true when Kavya actually broadcasts Systemic Breach Block 0xE71C onto Sakshi.
-- Advance minutesElapsedDelta realistically (5–45m) and heatDelta realistically (-15 to +25).`;
+4. CLEAN & SNAPPY TURN FORMAT RULES:
+- Return EXACTLY 2 short, punchy paragraphs (120–150 words total across both paragraphs!). Never repeat the HUD header inside paragraphs—the UI renders "[ ಸಾಕ್ಷಿ // SAKSHI | TIME | DANGER | CLUES ]" automatically.
+- Set "terminalOutput" to a crisp 2–3 line monospace readout ONLY when Kavya checks her laptop, phone, kiosk, BESCOM API, or NVMe drive; otherwise set "".
+- Return EXACTLY 3 crisp, actionable choices—one for each category in order:
+  1. "Action / Investigate" — Clear, direct physical or investigative move.
+  2. "Tech / Audit" — Check a log, BESCOM API, NVMe drive, or governance quorum.
+  3. "Talk / Kannada Charm" — Persuade, confront, or bluff a character (with authentic Kannada/Kanglish flavor where fitting).
+- Danger Level ("LOW" | "MEDIUM" | "HIGH"):
+  * LOW: Safe to investigate.
+  * MEDIUM: Nair and Directorate SUVs are watching; phone signal may drop.
+  * HIGH: Bengaluru police lookout active; one reckless move while already at HIGH danger sets caughtAtHighDanger: true (Game Over: Buried in Green).
+- Core Clues ("unlockedCoreClues"): Only include IDs genuinely uncovered: "glitch-37s", "bescom-trail", "dark-mirror", "rural-keys".
+- Valid locationId values: "sector-4", "node-412", "service-spine-7", "plot-9e", "channapatna-hosp", "kengeri-darshini", "banyan-ridge", "dobbaspet-bypass", "tumakuru-node19", "vidhana-soudha".`;
 
 const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     minutesElapsedDelta: {
       type: Type.INTEGER,
-      description: 'Minutes elapsed during this turn (typically 5 to 45).',
+      description: 'Minutes elapsed on this move (typically 25 to 90 so the 4-Act night moves briskly toward 09:00 AM).',
     },
-    heatDelta: {
-      type: Type.INTEGER,
-      description: 'Change in Heat (-15 to +25).',
+    dangerLevel: {
+      type: Type.STRING,
+      description: 'Exactly one of: LOW, MEDIUM, HIGH.',
+    },
+    caughtAtHighDanger: {
+      type: Type.BOOLEAN,
+      description: 'True ONLY if danger was already HIGH and Kavya made a fatal reckless move causing arrest.',
     },
     location: {
       type: Type.STRING,
-      description: 'Concise current location label.',
+      description: 'Concise location label (may include subtle Kannada accent like ನವ-ಸೀಮ).',
     },
     locationId: {
       type: Type.STRING,
       description:
         'One of: sector-4, node-412, service-spine-7, plot-9e, channapatna-hosp, kengeri-darshini, banyan-ridge, dobbaspet-bypass, tumakuru-node19, vidhana-soudha.',
     },
-    chapter: {
+    act: {
       type: Type.INTEGER,
-      description: 'Current chapter number (1, 2, 3, 4, or 5).',
+      description: 'Current Act number (1, 2, 3, or 4).',
     },
     paragraphs: {
       type: Type.ARRAY,
       items: { type: Type.STRING },
-      description: '2 to 4 crisp, atmospheric Bengaluru noir narrative paragraphs.',
+      description: 'Exactly 2 short, punchy paragraphs (120-150 words total) with vivid Bengaluru texture and natural Kannada/Kanglish dialogue.',
     },
     terminalOutput: {
       type: Type.STRING,
-      description: 'Optional raw monospace log output when checking a terminal, phone, kiosk, tablet, or drive. Empty string if none.',
+      description: '2-3 line monospace screen/log readout when relevant, or empty string if none.',
     },
     choices: {
       type: Type.ARRAY,
@@ -94,17 +99,22 @@ const RESPONSE_SCHEMA = {
         type: Type.OBJECT,
         properties: {
           id: { type: Type.STRING },
-          label: { type: Type.STRING, description: 'Clear, actionable choice under 110 characters.' },
+          label: { type: Type.STRING, description: 'Punchy, clear choice under 115 characters.' },
           category: {
             type: Type.STRING,
-            description: 'Exactly one of: Investigate, Social, Technical, Physical.',
+            description: 'Exactly one of: Action / Investigate, Tech / Audit, Talk / Kannada Charm.',
           },
-          timeHint: { type: Type.STRING, description: 'Short time estimate like +15m.' },
-          heatHint: { type: Type.STRING, description: 'Short heat hint like Low heat or +Heat risk.' },
+          timeHint: { type: Type.STRING, description: 'Short time hint like +30m.' },
+          heatHint: { type: Type.STRING, description: 'Short danger hint like LOW danger or MEDIUM risk.' },
         },
         required: ['id', 'label', 'category'],
       },
-      description: '3 to 4 tactical options for the next turn.',
+      description: 'Exactly 3 crisp choices covering Action / Investigate, Tech / Audit, and Talk / Kannada Charm.',
+    },
+    unlockedCoreClues: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: 'Any of the 4 core clues discovered on this turn: glitch-37s, bescom-trail, dark-mirror, rural-keys.',
     },
     newEvidence: {
       type: Type.ARRAY,
@@ -120,12 +130,12 @@ const RESPONSE_SCHEMA = {
         },
         required: ['title', 'category', 'summary'],
       },
-      description: 'Any new physical or digital evidence discovered on this turn.',
+      description: 'Optional concise evidence entries unlocked this turn.',
     },
     flippedNodeIds: {
       type: Type.ARRAY,
       items: { type: Type.INTEGER },
-      description: 'IDs of rural Kaveri Cloud proxy nodes flipped back to local hardware keys this turn (priority script nodes: 19, 24, 31, 37).',
+      description: 'Rural validator node IDs activated via physical YubiKey (19, 24, 31, 37).',
     },
     ananyaStatus: {
       type: Type.STRING,
@@ -141,19 +151,19 @@ const RESPONSE_SCHEMA = {
     },
     patternUnlocked: {
       type: Type.BOOLEAN,
-      description: 'True if Kavya uncovered the 14-entry 22-week 25-50s self-clear anomaly pattern.',
+      description: 'True if Kavya exposed the 37-second / 14-case self-clear pattern.',
     },
     manifestUnlocked: {
       type: Type.BOOLEAN,
-      description: 'True if Kavya carved MANIFEST_Q3_Q4.tar or NODE_ZERO_ESCROW messages from the Plot 9-E NVMe sleds.',
+      description: 'True if Kavya unlocked NODE_ZERO_ESCROW / Banyan Ridge manifest from the NVMe drive.',
     },
     hosurLedgerFound: {
       type: Type.BOOLEAN,
-      description: 'True if the Hosur weaving unit transfer ledger for the 5 earlier women was recovered.',
+      description: 'True if the Hosur weaving unit transfer ledger was recovered.',
     },
     blockLocked: {
       type: Type.BOOLEAN,
-      description: 'True only when Systemic Breach Block 0xE71C is broadcast onto the Sakshi ledger.',
+      description: 'True ONLY when Kavya broadcasts the breach live to turn Vidhana Soudha crimson.',
     },
     characterUpdates: {
       type: Type.ARRAY,
@@ -173,9 +183,9 @@ const RESPONSE_SCHEMA = {
   },
   required: [
     'minutesElapsedDelta',
-    'heatDelta',
+    'dangerLevel',
     'location',
-    'chapter',
+    'act',
     'paragraphs',
     'choices',
   ],
@@ -185,9 +195,12 @@ export interface TurnRequestBody {
   action: string;
   stateSummary: {
     clockDisplay: string;
+    simpleTime: string;
     elapsedMinutes: number;
     heat: number;
-    chapter: number;
+    dangerLevel: DangerLevel;
+    act: number;
+    coreClues: CoreClueId[];
     location: string;
     locationId: string;
     honestNodes: number;
@@ -230,13 +243,33 @@ function getAiClient(): GoogleGenAI {
   });
 }
 
-function normalizeCategory(raw: string): 'Investigate' | 'Social' | 'Technical' | 'Physical' {
+function normalizeCategory(raw: string, index: number): ChoiceCategory {
   const lower = (raw || '').toLowerCase();
-  if (lower.includes('soc')) return 'Social';
-  if (lower.includes('tech')) return 'Technical';
-  if (lower.includes('phys')) return 'Physical';
-  return 'Investigate';
+  if (lower.includes('tech') || lower.includes('audit')) return 'Tech / Audit';
+  if (lower.includes('talk') || lower.includes('kannada') || lower.includes('soc') || lower.includes('charm')) {
+    return 'Talk / Kannada Charm';
+  }
+  if (lower.includes('act') || lower.includes('inv') || lower.includes('phys')) {
+    return 'Action / Investigate';
+  }
+  if (index === 1) return 'Tech / Audit';
+  if (index === 2) return 'Talk / Kannada Charm';
+  return 'Action / Investigate';
 }
+
+function normalizeDanger(raw: unknown, fallback: DangerLevel): DangerLevel {
+  const upper = String(raw ?? '').toUpperCase().trim();
+  if (upper === 'LOW' || upper === 'MEDIUM' || upper === 'HIGH') return upper;
+  if (upper.startsWith('MED')) return 'MEDIUM';
+  return fallback;
+}
+
+const VALID_CLUE_IDS = new Set<CoreClueId>([
+  'glitch-37s',
+  'bescom-trail',
+  'dark-mirror',
+  'rural-keys',
+]);
 
 export async function generateGameMasterTurn(body: TurnRequestBody): Promise<GmTurnPayload> {
   const ai = getAiClient();
@@ -244,34 +277,31 @@ export async function generateGameMasterTurn(body: TurnRequestBody): Promise<GmT
   const historyLines = body.recentHistory
     .slice(-8)
     .map((h, i) => {
-      const actLine = h.playerAction ? `Player Action: ${h.playerAction}\n` : '';
-      return `Turn ${i}: [${h.clockDisplay} | ${h.location}]\n${actLine}Outcome: ${h.narrativeSummary}`;
+      const actLine = h.playerAction ? `Kavya's Move: ${h.playerAction}\n` : '';
+      return `Scene ${i}: [${h.clockDisplay} | ${h.location}]\n${actLine}Summary: ${h.narrativeSummary}`;
     })
     .join('\n\n');
 
-  const userPrompt = `CURRENT INVESTIGATION STATE:
-- Clock: ${body.stateSummary.clockDisplay} (${body.stateSummary.elapsedMinutes} of 585 minutes elapsed before Friday 09:00 IST Vidhana Soudha bond close)
-- Heat: ${body.stateSummary.heat}%
-- Chapter: ${body.stateSummary.chapter} of 5
+  const userPrompt = `CURRENT INVESTIGATION STATE (SIMPLE + KANNADA EDITION):
+- Time: ${body.stateSummary.simpleTime} (${body.stateSummary.elapsedMinutes} of 585 minutes before Friday 09:00 AM bond close)
+- Danger Level: ${body.stateSummary.dangerLevel}
+- Act: ${body.stateSummary.act} of 4
+- Core Clues Found (${body.stateSummary.coreClues.length}/4): ${body.stateSummary.coreClues.join(', ') || 'None yet'}
 - Location: ${body.stateSummary.location} (id: ${body.stateSummary.locationId})
-- Honest Quorum Nodes: ${body.stateSummary.honestNodes} / 42 (21 = Hard-Fork Freeze, 22+ = Permanent Lock for Block 0xE71C)
-- Hash 0x9F4A (Node 412 Fault): ${body.stateSummary.hash9F4AStatus}
-- 14-Case Pattern Uncovered: ${body.stateSummary.patternUnlocked ? 'YES' : 'NO'}
-- MANIFEST_Q3_Q4 / NODE_ZERO_ESCROW Carved: ${body.stateSummary.manifestUnlocked ? 'YES' : 'NO'}
-- Hosur Transfer Ledger Found: ${body.stateSummary.hosurLedgerFound ? 'YES' : 'NO'}
-- Evidence Collected: ${body.stateSummary.evidence.join('; ') || 'None'}
+- Honest Quorum Nodes: ${body.stateSummary.honestNodes} / 42 (need 22+ to lock Vidhana Soudha crimson)
 - Ananya Status: ${body.stateSummary.ananyaStatus}
-- Banyan Ridge Captives (9 women) Status: ${body.stateSummary.captivesStatus}
-- Block 0xE71C Broadcast: ${body.stateSummary.blockLocked ? 'YES' : 'NO'}
+- Banyan Ridge Captives: ${body.stateSummary.captivesStatus}
+- Block 0xE71C Broadcast Live: ${body.stateSummary.blockLocked ? 'YES' : 'NO'}
+- Evidence: ${body.stateSummary.evidence.join('; ') || 'None'}
 - Characters: ${body.stateSummary.characters.map((c) => `${c.name} (${c.id}): ${c.disposition}`).join(' | ')}
 
-RECENT TRANSCRIPT:
+RECENT SCENES:
 ${historyLines}
 
-KAVYA MENON'S NEW ACTION / COMMAND:
+KAVYA'S MOVE:
 "${body.action}"
 
-Respond strictly as the JSON object defined by the response schema. Stay richly faithful to the Nava-Sima world bible, sensory textures, and systemic logic while dynamically adapting to Kavya's exact action.`;
+Respond strictly as JSON following the schema. Keep the prose to 2 short, punchy paragraphs (120–150 words total) with authentic Bengaluru Kannada / Kanglish flavor and 3 crisp choices.`;
 
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -296,19 +326,19 @@ Respond strictly as the JSON object defined by the response schema. Stay richly 
 
       const parsed = JSON.parse(rawText) as GmTurnPayload;
 
-      const validChapter = Math.min(
-        5,
-        Math.max(1, Number(parsed.chapter ?? parsed.act) || body.stateSummary.chapter)
-      ) as ChapterNumber;
+      const validAct = Math.min(
+        4,
+        Math.max(1, Number(parsed.act ?? parsed.chapter) || body.stateSummary.act)
+      ) as ActNumber;
 
       const sanitizedChoices: GmTurnPayload['choices'] = (
         Array.isArray(parsed.choices) ? parsed.choices : []
       )
-        .slice(0, 4)
+        .slice(0, 3)
         .map((c, idx) => ({
           id: c.id || `choice-${Date.now()}-${idx}`,
-          label: String(c.label || 'Continue investigating').trim(),
-          category: normalizeCategory(String(c.category || 'Investigate')),
+          label: String(c.label || 'Press forward').trim(),
+          category: normalizeCategory(String(c.category || ''), idx),
           timeHint: c.timeHint ? String(c.timeHint) : undefined,
           heatHint: c.heatHint ? String(c.heatHint) : undefined,
         }));
@@ -317,39 +347,47 @@ Respond strictly as the JSON object defined by the response schema. Stay richly 
         sanitizedChoices.push(
           {
             id: `fallback-1-${Date.now()}`,
-            label: 'Examine the surrounding telemetry logs closely',
-            category: 'Technical',
-            timeHint: '+10m',
-            heatHint: 'Low heat',
+            label: 'Move quickly to the next lead before Directorate SUVs tighten the loop',
+            category: 'Action / Investigate',
+            timeHint: '+30m',
+            heatHint: 'MEDIUM risk',
           },
           {
             id: `fallback-2-${Date.now()}`,
-            label: 'Press your closest contact for an off-the-record lead',
-            category: 'Social',
-            timeHint: '+10m',
-            heatHint: 'Low heat',
+            label: 'Run a quick audit query on your laptop terminal',
+            category: 'Tech / Audit',
+            timeHint: '+20m',
+            heatHint: 'LOW danger',
           },
           {
             id: `fallback-3-${Date.now()}`,
-            label: 'Move to the next corridor node before Directorate patrols tighten',
-            category: 'Physical',
-            timeHint: '+15m',
-            heatHint: '+Heat risk',
+            label: '"Nodi, swalpa adjust maadi"—press your closest ally for backup',
+            category: 'Talk / Kannada Charm',
+            timeHint: '+20m',
+            heatHint: 'LOW danger',
           }
         );
       }
 
+      const validClues: CoreClueId[] = Array.isArray(parsed.unlockedCoreClues)
+        ? parsed.unlockedCoreClues.filter((id): id is CoreClueId =>
+            VALID_CLUE_IDS.has(id as CoreClueId)
+          )
+        : [];
+
       return {
-        minutesElapsedDelta: Number(parsed.minutesElapsedDelta) || 15,
-        heatDelta: Number(parsed.heatDelta) || 0,
+        minutesElapsedDelta: Number(parsed.minutesElapsedDelta) || 35,
+        dangerLevel: normalizeDanger(parsed.dangerLevel, body.stateSummary.dangerLevel),
+        caughtAtHighDanger: Boolean(parsed.caughtAtHighDanger),
         location: String(parsed.location || body.stateSummary.location),
         locationId: parsed.locationId ? String(parsed.locationId) : undefined,
-        chapter: validChapter,
+        act: validAct,
         paragraphs: Array.isArray(parsed.paragraphs)
-          ? parsed.paragraphs.map((p) => String(p).trim()).filter(Boolean)
-          : ['The glass corridor hums beneath four-thousand-kelvin streetlamps as you weigh your next move.'],
+          ? parsed.paragraphs.map((p) => String(p).trim()).filter(Boolean).slice(0, 3)
+          : ['Rain falls steadily over Nava-Sima as you weigh your next move.'],
         terminalOutput: parsed.terminalOutput ? String(parsed.terminalOutput).trim() : null,
         choices: sanitizedChoices,
+        unlockedCoreClues: validClues,
         newEvidence: Array.isArray(parsed.newEvidence) ? parsed.newEvidence : [],
         flippedNodeIds: Array.isArray(parsed.flippedNodeIds)
           ? parsed.flippedNodeIds.map((n) => Number(n)).filter((n) => Number.isInteger(n))

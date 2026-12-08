@@ -6,6 +6,8 @@ import {
   deserializeState,
   executeLocalTerminalCommand,
   formatClock,
+  formatShortClock,
+  formatSimpleTime,
   serializeState,
   STORAGE_KEY,
 } from './game/engine';
@@ -150,21 +152,28 @@ export default function App() {
       }
       soundFx.playKeyClick();
       const result = executeLocalTerminalCommand(clean, state);
-      setState((prev) => ({
-        ...prev,
-        patternUnlocked: Boolean(prev.patternUnlocked || result.unlockPattern),
-        manifestUnlocked: Boolean(prev.manifestUnlocked || result.unlockManifest),
-        terminalHistory: [
-          ...prev.terminalHistory,
-          {
-            id: `term-${Date.now()}-${prev.terminalHistory.length}`,
-            command: clean.replace(/^\//, ''),
-            timestamp: formatClock(prev.elapsedMinutes),
-            output: result.output,
-            isError: result.isError,
-          },
-        ],
-      }));
+      setState((prev) => {
+        const nextCoreClues =
+          result.unlockClue && !prev.coreClues.includes(result.unlockClue)
+            ? [...prev.coreClues, result.unlockClue]
+            : prev.coreClues;
+        return {
+          ...prev,
+          coreClues: nextCoreClues,
+          patternUnlocked: Boolean(prev.patternUnlocked || result.unlockPattern),
+          manifestUnlocked: Boolean(prev.manifestUnlocked || result.unlockManifest),
+          terminalHistory: [
+            ...prev.terminalHistory,
+            {
+              id: `term-${Date.now()}-${prev.terminalHistory.length}`,
+              command: clean.replace(/^\//, ''),
+              timestamp: formatSimpleTime(prev.elapsedMinutes),
+              output: result.output,
+              isError: result.isError,
+            },
+          ],
+        };
+      });
       setInspectorTab('terminal');
     },
     [state]
@@ -205,9 +214,12 @@ export default function App() {
             action,
             stateSummary: {
               clockDisplay: formatClock(state.elapsedMinutes),
+              simpleTime: formatSimpleTime(state.elapsedMinutes),
               elapsedMinutes: state.elapsedMinutes,
               heat: state.heat,
-              chapter: state.chapter,
+              dangerLevel: state.dangerLevel,
+              act: state.act,
+              coreClues: state.coreClues,
               location: state.location,
               locationId: state.locationId,
               honestNodes: countHonestNodes(state.nodes),
@@ -231,7 +243,7 @@ export default function App() {
             recentHistory: state.turns.slice(-8).map((t) => ({
               playerAction: t.playerAction,
               location: t.location,
-              clockDisplay: t.clockDisplay,
+              clockDisplay: t.simpleTime,
               narrativeSummary: t.paragraphs.join(' '),
             })),
           }),
@@ -246,7 +258,7 @@ export default function App() {
         const nextState = applyGmResponse(state, action, data);
         setState(nextState);
 
-        if (nextState.heat >= 66 && state.heat < 66) {
+        if (nextState.dangerLevel === 'HIGH' && state.dangerLevel !== 'HIGH') {
           soundFx.playAlertSting();
         } else {
           soundFx.playTurnReveal();
@@ -277,7 +289,7 @@ export default function App() {
           hasSavedCase={Boolean(
             savedSnapshot && savedSnapshot.started && savedSnapshot.turns.length > 1
           )}
-          savedClock={savedSnapshot ? formatClock(savedSnapshot.elapsedMinutes) : undefined}
+          savedClock={savedSnapshot ? formatShortClock(savedSnapshot.elapsedMinutes) : undefined}
           savedLocation={savedSnapshot?.location}
           onStartNew={handleStartNew}
           onResumeSaved={handleResumeSaved}

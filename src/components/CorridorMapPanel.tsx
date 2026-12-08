@@ -54,7 +54,7 @@ export const CorridorMapPanel: React.FC<CorridorMapPanelProps> = ({
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          Tonight (22:20)
+          Tonight (10:20 PM)
         </button>
         <button
           type="button"
@@ -84,7 +84,7 @@ export const CorridorMapPanel: React.FC<CorridorMapPanelProps> = ({
             </g>
           ))}
 
-          {/* Multi-date BESCOM historical convergence trails (Chapter 2) */}
+          {/* Multi-date BESCOM historical convergence trails */}
           {showHistoricalOverlay && (
             <g fill="none" strokeWidth="0.75" strokeOpacity="0.85">
               {/* Jul 14 (pale blue) */}
@@ -108,7 +108,7 @@ export const CorridorMapPanel: React.FC<CorridorMapPanelProps> = ({
           {/* Off-grid & Dual Race links */}
           <polyline points="74,16 47,58 24,66" fill="none" stroke="#334155" strokeWidth="0.6" />
           <polyline points="47,58 78,48" fill="none" stroke="#334155" strokeWidth="0.6" />
-          <polyline points="47,58 34,84 14,84" fill="none" stroke="#334155" strokeWidth="0.6" />
+          <polyline points="47,58 39,84 14,84" fill="none" stroke="#334155" strokeWidth="0.6" />
           <polyline points="47,58 84,82" fill="none" stroke="#475569" strokeWidth="0.6" />
 
           {/* Corridor Location Markers */}

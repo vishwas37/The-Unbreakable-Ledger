@@ -81,24 +81,24 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <div className="space-y-4">
             {/* Custom Inline SVG Architectural Crest / Lockup */}
             <svg
-              viewBox="0 0 360 36"
+              viewBox="0 0 420 36"
               className="h-7 w-auto"
               role="img"
               aria-label="Sakshi 42-Node Audit Mark"
             >
-              <rect x="0" y="14" width="28" height="2" fill="#10B981" />
-              <rect x="34" y="10" width="10" height="10" fill="none" stroke="#10B981" strokeWidth="1.5" />
-              <rect x="37.5" y="13.5" width="3" height="3" fill="#E6EDF3" />
-              <line x1="52" y1="15" x2="108" y2="15" stroke="#334155" strokeWidth="1" />
+              <rect x="0" y="14" width="24" height="2" fill="#10B981" />
+              <rect x="30" y="10" width="10" height="10" fill="none" stroke="#10B981" strokeWidth="1.5" />
+              <rect x="33.5" y="13.5" width="3" height="3" fill="#E6EDF3" />
+              <line x1="48" y1="15" x2="86" y2="15" stroke="#334155" strokeWidth="1" />
               <text
-                x="118"
+                x="96"
                 y="19"
                 fill="#94A3B8"
-                fontFamily="IBM Plex Mono, monospace"
+                fontFamily="IBM Plex Mono, Noto Sans Kannada, monospace"
                 fontSize="11"
-                letterSpacing="1.8"
+                letterSpacing="1.1"
               >
-                NAVA-SIMA · 23:15 IST
+                ಸಾಕ್ಷಿ // SAKSHI · ನವ-ಸೀಮ // NAVA-SIMA
               </text>
             </svg>
 
@@ -110,21 +110,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </h1>
 
             <p className="font-telemetry text-xs sm:text-[13px] text-slate-400">
-              Harohalli–Bidadi Smart Corridor <span aria-hidden="true">·</span> 42-Node Sakshi
-              Compliance Audit <span aria-hidden="true">·</span> Deadline Friday 09:00 IST
+              Simple + Kannada Edition <span aria-hidden="true">·</span> 4 Fast Acts{' '}
+              <span aria-hidden="true">·</span> 4 Core Clues <span aria-hidden="true">·</span>{' '}
+              11:15 PM to 09:00 AM
             </p>
           </div>
 
           <div className="space-y-4 font-narrative text-[17px] leading-[1.7] text-slate-300 max-w-[54ch]">
             <p>
-              Tonight, a twenty-two-year-old biotech intern named Ananya vanished inside
-              Bengaluru’s flagship smart township. Yet all six Sakshi safety monitors in Sector 4
-              glow a serene, mathematical emerald.
+              Tonight along the Harohalli–Bidadi corridor, a twenty-two-year-old biotech intern
+              named Ananya has vanished—yet every Sakshi police screen in Nava-Sima glows a calm,
+              mathematical green.
             </p>
             <p className="text-slate-400 text-[15.5px]">
-              Step into the rain as policy auditor Kavya Menon. Trace the bureaucratic trapdoors,
-              read the power grid when the cameras go blind, and reclaim a 22-node honest quorum
-              before the ₹9,500-crore bond closes at Vidhana Soudha.
+              Play as Koramangala policy auditor Kavya. Cut through Bengaluru bureaucracy, follow
+              BESCOM streetlamps across wet kempu mannu, and wake rural hardware keys in Tumakuru
+              before the ₹9,500-crore bond is signed at Vidhana Soudha.
             </p>
           </div>
 
@@ -369,8 +370,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       {/* Flat, borderless single-line control hint in bottom safe margin */}
       <footer className="relative z-10 mx-auto w-full max-w-[1360px] px-6 pb-6 sm:px-10 lg:px-16">
         <p className="font-telemetry text-xs text-slate-500">
-          Enter Start <span aria-hidden="true">·</span> 1–4 Select Tactical Choice{' '}
-          <span aria-hidden="true">·</span> / Run Forensic Terminal Query{' '}
+          Enter Start <span aria-hidden="true">·</span> 1–3 Select Choice{' '}
+          <span aria-hidden="true">·</span> / Run Forensic Query{' '}
           <span aria-hidden="true">·</span> Esc Pause Case
         </p>
       </footer>

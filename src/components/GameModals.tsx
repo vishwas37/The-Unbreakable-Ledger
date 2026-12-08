@@ -3,9 +3,9 @@ import { Download, RotateCcw, Play, Home, BookOpen } from 'lucide-react';
 import {
   countHonestNodes,
   exportTranscriptText,
-  formatClock,
+  formatShortClock,
 } from '../game/engine';
-import { CHAPTER_TITLES } from '../game/lore';
+import { ACT_TITLES } from '../game/lore';
 import type { EndingType, GameState } from '../game/types';
 
 interface PauseModalProps {
@@ -46,28 +46,40 @@ export const PauseModal: React.FC<PauseModalProps> = ({
       <div className="w-full max-w-md rounded-md border border-slate-700 bg-[#12171D] p-6 space-y-6">
         <div className="space-y-1.5">
           <p className="font-telemetry text-xs text-slate-400">
-            Ch. {state.chapter}: {CHAPTER_TITLES[state.chapter]} <span aria-hidden="true">·</span>{' '}
-            {formatClock(state.elapsedMinutes)}
+            Act {state.act}: {ACT_TITLES[state.act]} <span aria-hidden="true">·</span>{' '}
+            {formatShortClock(state.elapsedMinutes)}
           </p>
           <h2 id="pause-modal-title" className="font-ui text-2xl font-bold text-slate-100">
-            Investigation Menu
+            ಸಾಕ್ಷಿ // Case Menu
           </h2>
         </div>
 
         <div className="grid grid-cols-3 gap-3 border-y border-slate-800 py-4 font-telemetry">
           <div>
-            <div className="text-[11px] text-slate-400">Turns</div>
-            <div className="text-lg font-semibold text-slate-100">{state.turns.length - 1}</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Honest Nodes</div>
-            <div className="text-lg font-semibold text-emerald-400">
-              {countHonestNodes(state.nodes)}/42
+            <div className="text-[11px] text-slate-400">Danger</div>
+            <div
+              className={`text-lg font-semibold ${
+                state.dangerLevel === 'HIGH'
+                  ? 'text-red-400'
+                  : state.dangerLevel === 'MEDIUM'
+                  ? 'text-amber-400'
+                  : 'text-emerald-400'
+              }`}
+            >
+              {state.dangerLevel}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-slate-400">Evidence</div>
-            <div className="text-lg font-semibold text-slate-100">{state.evidence.length}</div>
+            <div className="text-[11px] text-slate-400">Core Clues</div>
+            <div className="text-lg font-semibold text-emerald-400">
+              {state.coreClues.length}/4
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Honest Nodes</div>
+            <div className="text-lg font-semibold text-slate-100">
+              {countHonestNodes(state.nodes)}/42
+            </div>
           </div>
         </div>
 
@@ -140,41 +152,41 @@ const ENDING_COPY: Record<
   }
 > = {
   TRUE_ENDING: {
-    kicker: 'True Ending · Block 0xE71C Permanently Immutable',
+    kicker: 'Win · ಸಾಕ್ಷಿ // 22+ Honest Nodes Locked Before 09:00 AM',
     title: 'The Crimson Wall',
     accentClass: 'text-emerald-400',
     summary:
-      'Ananya is safe, Ramanagara Crime Branch cleared Banyan Ridge before the Tempo Travellers could roll, and rural trustees plugged in their physical YubiKeys to slam Siddharth Hegde’s Whitefield proxy into a brick wall. At 08:58 IST, the forty-foot emerald screen behind Hegde in Vidhana Soudha snaps violently crimson. The Frankfurt underwriter caps his Montblanc pen and closes the ₹9,500-crore bond prospectus.',
+      'Ananya is safe, Raghav and Inspector Mahesh cleared Banyan Ridge before the vans could roll, and Dr. Shanta Devi’s Tumakuru YubiKey and rural BSNL phone tree broke Hegde’s 22/42 cloud quorum. Just before 09:00 AM inside Vidhana Soudha’s Mysore marble hall, the 40-foot emerald screen snaps violently crimson in front of the world—halting the ₹9,500-crore bond cold.',
     epilogue:
-      'Three weeks later, the corrugated blue tin hoarding at Node 412 is gone. Beside the red panic bar sits a bright yellow mechanical bell switch wired straight to a twelve-volt siren pole. Ananya walks past toward the transit hub with her green inhaler clipped to her lanyard and lifts two fingers in a quiet salute.',
+      'Three weeks later, the blue tin barricades at Node 412 are gone. Beside the red panic bar sits a bright yellow mechanical bell switch wired straight to a twelve-volt siren pole. Ananya walks past with her green inhaler clipped to her lanyard and gives you a quiet nod.',
   },
   HARD_FORK_STANDOFF: {
-    kicker: 'Partial Victory · 21 / 42 Public Hard-Fork Freeze',
-    title: 'The Divided Chain',
+    kicker: 'Partial Win · 21 / 42 Public Hard-Fork Freeze',
+    title: 'Half-Truth',
     accentClass: 'text-amber-400',
     summary:
-      'Banyan Ridge was cleared in time, and Node 19’s physical YubiKey split the ledger twenty-one against twenty-one—triggering an automatic Public Hard-Fork Freeze across the Singapore and Frankfurt auditor mirrors. The ₹9,500-crore signing is suspended indefinitely for an emergency inquiry, though without a 22nd honest vote to permanently seal Block 0xE71C, Hegde’s lawyers immediately move to contest the freeze in High Court.',
+      'Banyan Ridge was cleared in time and Dr. Shanta’s key split Sakshi 21 against 21—freezing the ₹9,500-crore bond signing at Vidhana Soudha. Without a 22nd rural key to seal the breach permanently, Hegde’s lawyers immediately rush to High Court to fight the freeze.',
   },
   PYRRHIC_VICTORY: {
-    kicker: 'Pyrrhic Victory · Premature Quorum Reveal',
-    title: 'The Empty Ledger',
+    kicker: 'Partial Win · Bond Halted, Banyan Ridge Tipped Off Early',
+    title: 'Half-Truth',
     accentClass: 'text-amber-400',
     summary:
-      'Block 0xE71C turns the Vidhana Soudha wall crimson and halts the ₹9,500-crore ESG bond cold. Yet when Ramanagara officers breach Banyan Ridge, the concrete dormitory stands empty—your ledger went red before the compound was cleared, and Nair’s two Tamil Nadu-plate Tempo Travellers crossed the Hosur border an hour ahead of the sirens.',
+      'You exposed Siddharth Hegde and turned Vidhana Soudha’s 40-foot Sakshi screen crimson before 09:00 AM, killing the ₹9,500-crore bond on the spot. Yet because the ledger went red before Raghav and Mahesh reached Banyan Ridge, Nair tipped off the estate and the Tempo Travellers cleared the border an hour before the raid.',
   },
   SYSTEMIC_BURIAL_CLOCK: {
-    kicker: 'Systemic Burial · Friday 09:00 IST',
-    title: 'Zero Red Blocks',
+    kicker: 'Game Over · 09:00 AM Reached Under a Green Board',
+    title: 'Buried in Green',
     accentClass: 'text-red-400',
     summary:
-      'The Vidhana Soudha clock strikes 09:00 IST while Kaveri Civic Cloud still commands twenty-two votes. The ₹9,500-crore Sovereign Green & Gender-Safe Infrastructure Bond closes under a spotless emerald wall. Plot 9-E is burned to bare concrete before noon, and Ananya’s disappearance is archived forever as a resolved self-clear.',
+      'The clock strikes 09:00 AM at Vidhana Soudha while Sakshi still glows spotless emerald. Kaveri Civic Cloud holds 22/42 votes, the ₹9,500-crore bond is signed to polite applause, Plot 9-E is scrubbed to concrete before noon, and Ananya’s case stays filed as a resolved self-clear.',
   },
   SYSTEMIC_BURIAL_HEAT: {
-    kicker: 'Systemic Burial · Cybercrime FIR Executed',
-    title: 'Detained Before Minting',
+    kicker: 'Game Over · Caught Under HIGH Danger Lookout',
+    title: 'Buried in Green',
     accentClass: 'text-red-400',
     summary:
-      'Bengaluru Rural interceptors box in the silver Swift before the rural hardware keys can complete quorum. Under Hegde’s emergency Cybercrime FIR for sabotaging Tier-1 civic cryptography, your ThinkPad and NVMe sleds are sealed into lockup—and at nine o’clock, the forty-foot dashboard at Vidhana Soudha never blinks once.',
+      'Bengaluru police interceptors box you in before the rural hardware keys can break the 22/42 cloud quorum. Under Hegde’s emergency lookout order, your laptop and drive are sealed into lockup—and at nine o’clock sharp, Vidhana Soudha’s emerald board never blinks once.',
   },
 };
 
@@ -212,26 +224,26 @@ export const EndingModal: React.FC<EndingModalProps> = ({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-y border-slate-800 py-4 font-telemetry">
           <div>
-            <div className="text-[11px] text-slate-400">Final Clock</div>
+            <div className="text-[11px] text-slate-400">Final Time</div>
             <div className="text-sm font-semibold text-slate-100">
-              {formatClock(state.elapsedMinutes)
-                .replace('THURSDAY, ', 'THU ')
-                .replace('FRIDAY, ', 'FRI ')}
+              {formatShortClock(state.elapsedMinutes)}
             </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Core Clues</div>
+            <div className="text-sm font-semibold text-emerald-400">
+              {state.coreClues.length} / 4
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Peak Danger</div>
+            <div className="text-sm font-semibold text-amber-400">{state.peakDanger}</div>
           </div>
           <div>
             <div className="text-[11px] text-slate-400">Honest Nodes</div>
-            <div className="text-sm font-semibold text-emerald-400">
+            <div className="text-sm font-semibold text-slate-100">
               {countHonestNodes(state.nodes)} / 42
             </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Peak Heat</div>
-            <div className="text-sm font-semibold text-amber-400">{state.peakHeat}%</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Evidence</div>
-            <div className="text-sm font-semibold text-slate-100">{state.evidence.length}</div>
           </div>
         </div>
 

@@ -1,13 +1,11 @@
 import React from 'react';
 import { Volume2, VolumeX, Pause } from 'lucide-react';
-import { CHAPTER_TITLES } from '../game/lore';
+import { ACT_TITLES } from '../game/lore';
 import {
   countHonestNodes,
   DEADLINE_MINUTES,
-  formatShortClock,
+  formatSimpleTime,
   formatTimeRemaining,
-  getHeatBand,
-  HARD_FORK_THRESHOLD,
   QUORUM_TARGET,
 } from '../game/engine';
 import type { GameState } from '../game/types';
@@ -26,30 +24,25 @@ export const TopHud: React.FC<TopHudProps> = ({
   onPause,
 }) => {
   const honest = countHonestNodes(state.nodes);
-  const needed = Math.max(0, QUORUM_TARGET - honest);
-  const heatBand = getHeatBand(state.heat);
   const clockPct = Math.min(100, Math.max(0, (state.elapsedMinutes / DEADLINE_MINUTES) * 100));
+  const cluesPct = (state.coreClues.length / 4) * 100;
 
-  const heatTextClass =
-    heatBand.severity === 'compromised' || heatBand.severity === 'lookout'
+  const dangerTextClass =
+    state.dangerLevel === 'HIGH'
       ? 'text-red-400'
-      : heatBand.severity === 'watched'
+      : state.dangerLevel === 'MEDIUM'
       ? 'text-amber-400'
       : 'text-emerald-400';
 
-  const heatBarClass =
-    heatBand.severity === 'compromised' || heatBand.severity === 'lookout'
+  const dangerBarClass =
+    state.dangerLevel === 'HIGH'
       ? 'bg-red-500'
-      : heatBand.severity === 'watched'
+      : state.dangerLevel === 'MEDIUM'
       ? 'bg-amber-500'
       : 'bg-emerald-500';
 
-  const quorumNote =
-    honest >= QUORUM_TARGET
-      ? 'Quorum Met'
-      : honest === HARD_FORK_THRESHOLD
-      ? 'Hard-Fork · Need +1'
-      : `Need +${needed}`;
+  const dangerScale =
+    state.dangerLevel === 'HIGH' ? 1 : state.dangerLevel === 'MEDIUM' ? 0.6 : 0.22;
 
   return (
     <header
@@ -57,14 +50,10 @@ export const TopHud: React.FC<TopHudProps> = ({
       className="shrink-0 border-b border-slate-800/90 bg-[#0E1318] px-4 py-2.5 sm:px-6"
     >
       <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-2 sm:gap-4">
-        {/* Left: Compact Brand + Chapter & Location */}
+        {/* Left: Compact Kannada Brand + Act */}
         <div className="min-w-0 flex items-center gap-2.5 sm:gap-4">
           <div className="flex items-center gap-2.5 shrink-0">
-            <svg
-              viewBox="0 0 20 20"
-              className="h-4 w-4 shrink-0"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" aria-hidden="true">
               <rect
                 x="2"
                 y="2"
@@ -82,36 +71,32 @@ export const TopHud: React.FC<TopHudProps> = ({
                 fill={state.blockLocked ? '#EF4444' : '#10B981'}
               />
             </svg>
-            <span className="hidden sm:inline font-ui text-sm font-semibold tracking-tight text-slate-100 whitespace-nowrap">
-              The Unbreakable Ledger
+            <span className="hidden sm:inline font-telemetry text-xs font-semibold tracking-tight text-slate-100 whitespace-nowrap">
+              ಸಾಕ್ಷಿ // SAKSHI
             </span>
           </div>
 
-          <span
-            aria-hidden="true"
-            className="hidden lg:inline-block h-4 w-px bg-slate-800"
-          />
+          <span aria-hidden="true" className="hidden lg:inline-block h-4 w-px bg-slate-800" />
 
           <div className="hidden lg:flex items-center gap-2 min-w-0 font-telemetry text-xs text-slate-400">
             <span className="text-slate-200 shrink-0">
-              Ch. {state.chapter}: {CHAPTER_TITLES[state.chapter]}
+              Act {state.act}: {ACT_TITLES[state.act]}
             </span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{state.location}</span>
           </div>
         </div>
 
-        {/* Center: Live Telemetry Strip (Clock, Heat, Quorum) */}
-        <div className="flex min-w-0 items-center gap-3 sm:gap-6 font-telemetry">
-          {/* Clock */}
-          <div className="flex flex-col min-w-[78px] sm:min-w-[138px]">
+        {/* Center: Clean Telemetry Strip (Time, Danger Level, Core Clues, Quorum) */}
+        <div className="flex min-w-0 items-center gap-3 sm:gap-5 font-telemetry">
+          {/* Time */}
+          <div className="flex flex-col min-w-[74px] sm:min-w-[130px]">
             <div className="flex items-baseline justify-between gap-1.5 text-[11px] sm:text-xs">
               <span className="font-semibold text-slate-100 whitespace-nowrap">
-                {formatShortClock(state.elapsedMinutes)}
-                <span className="hidden sm:inline"> IST</span>
+                {formatSimpleTime(state.elapsedMinutes)}
               </span>
               <span className="hidden sm:inline text-[11px] text-slate-400 whitespace-nowrap">
-                {formatTimeRemaining(state.elapsedMinutes)} left
+                {formatTimeRemaining(state.elapsedMinutes)}
               </span>
             </div>
             <div className="mt-1 h-1 w-full bg-slate-800 overflow-hidden">
@@ -124,40 +109,51 @@ export const TopHud: React.FC<TopHudProps> = ({
             </div>
           </div>
 
-          {/* Heat */}
-          <div className="flex flex-col min-w-[68px] sm:min-w-[152px]">
+          {/* Danger Level (LOW / MEDIUM / HIGH) */}
+          <div className="flex flex-col min-w-[82px] sm:min-w-[118px]">
             <div className="flex items-baseline justify-between gap-1.5 text-[11px] sm:text-xs">
-              <span className={`font-semibold whitespace-nowrap ${heatTextClass}`}>
-                Heat {state.heat}%
-              </span>
-              <span className="hidden sm:inline text-[11px] text-slate-400 whitespace-nowrap">
-                {heatBand.label}
+              <span className="text-slate-400 hidden sm:inline">Danger</span>
+              <span className={`font-semibold whitespace-nowrap ${dangerTextClass}`}>
+                {state.dangerLevel}
               </span>
             </div>
             <div className="mt-1 h-1 w-full bg-slate-800 overflow-hidden">
               <div
-                className={`h-full transition-transform duration-300 origin-left ${heatBarClass}`}
-                style={{ transform: `scaleX(${Math.max(0.02, state.heat / 100)})` }}
+                className={`h-full transition-transform duration-300 origin-left ${dangerBarClass}`}
+                style={{ transform: `scaleX(${dangerScale})` }}
               />
             </div>
           </div>
 
-          {/* Quorum */}
-          <div className="hidden sm:flex flex-col min-w-[144px]">
-            <div className="flex items-baseline justify-between gap-2 text-xs">
+          {/* Core Clues (0/4) */}
+          <div className="flex flex-col min-w-[66px] sm:min-w-[104px]">
+            <div className="flex items-baseline justify-between gap-1.5 text-[11px] sm:text-xs">
+              <span className="text-slate-400 hidden sm:inline">Clues</span>
+              <span
+                className={`font-semibold whitespace-nowrap ${
+                  state.coreClues.length === 4 ? 'text-emerald-400' : 'text-slate-100'
+                }`}
+              >
+                {state.coreClues.length}/4
+              </span>
+            </div>
+            <div className="mt-1 h-1 w-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full transition-transform duration-300 origin-left bg-emerald-500"
+                style={{ transform: `scaleX(${Math.max(0.04, cluesPct / 100)})` }}
+              />
+            </div>
+          </div>
+
+          {/* Quorum (Desktop) */}
+          <div className="hidden md:flex flex-col min-w-[116px]">
+            <div className="flex items-baseline justify-between gap-1.5 text-xs">
               <span
                 className={`font-semibold whitespace-nowrap ${
                   honest >= QUORUM_TARGET ? 'text-emerald-400' : 'text-slate-100'
                 }`}
               >
-                {honest}/42 Honest
-              </span>
-              <span
-                className={`text-[11px] whitespace-nowrap ${
-                  honest >= QUORUM_TARGET ? 'text-emerald-400' : 'text-amber-400'
-                }`}
-              >
-                {quorumNote}
+                {honest}/42 Nodes
               </span>
             </div>
             <div className="mt-1 h-1 w-full bg-slate-800 overflow-hidden">

@@ -13,16 +13,42 @@ export type CaptivesStatus = 'unknown' | 'identified' | 'raid_in_progress' | 'se
 
 export type Hash9F4AStatus = 'unminted' | 'minted' | 'archived_by_proxy';
 
-export type ChoiceCategory = 'Investigate' | 'Social' | 'Technical' | 'Physical';
+export type ChoiceCategory =
+  | 'Action / Investigate'
+  | 'Tech / Audit'
+  | 'Talk / Kannada Charm'
+  | 'Investigate'
+  | 'Social'
+  | 'Technical'
+  | 'Physical';
 
 export type NodeControlStatus = 'honest' | 'cloud_proxy' | 'directorate';
 
+export type DangerLevel = 'LOW' | 'MEDIUM' | 'HIGH';
+
 export type HeatSeverity = 'nominal' | 'watched' | 'lookout' | 'compromised';
 
-export type ChapterNumber = 1 | 2 | 3 | 4 | 5;
+export type ActNumber = 1 | 2 | 3 | 4;
+
+export type CoreClueId = 'glitch-37s' | 'bescom-trail' | 'dark-mirror' | 'rural-keys';
+
+export interface CoreClueDefinition {
+  id: CoreClueId;
+  title: string;
+  subtitle: string;
+  actHint: ActNumber;
+  quickCommand?: string;
+}
+
+export interface DangerInfo {
+  level: DangerLevel;
+  label: string;
+  description: string;
+}
 
 export interface HeatBandInfo {
   severity: HeatSeverity;
+  level: DangerLevel;
   label: string;
   description: string;
 }
@@ -48,7 +74,7 @@ export interface CorridorLocation {
   y: number;
   wattage: string;
   cameraState: 'nominal' | 'occluded' | 'offline' | 'unmonitored';
-  chapterHint: ChapterNumber;
+  chapterHint: ActNumber;
   summary: string;
   draftAction: string;
 }
@@ -92,13 +118,15 @@ export interface TurnChoice {
 export interface TurnStateDelta {
   minutesAdded: number;
   heatDelta: number;
+  dangerLevel: DangerLevel;
   nodesFlipped: number[];
   evidenceAdded: string[];
+  cluesUnlocked: CoreClueId[];
   ananyaChangedTo?: AnanyaStatus;
   captivesChangedTo?: CaptivesStatus;
   hash9F4AChangedTo?: Hash9F4AStatus;
   blockLocked?: boolean;
-  chapterAdvancedTo?: ChapterNumber;
+  actAdvancedTo?: ActNumber;
 }
 
 export interface TurnEntry {
@@ -106,7 +134,10 @@ export interface TurnEntry {
   turnNumber: number;
   playerAction?: string;
   clockDisplay: string;
+  simpleTime: string;
   heat: number;
+  dangerLevel: DangerLevel;
+  cluesCount: number;
   honestNodes: number;
   location: string;
   evidenceNames: string[];
@@ -126,14 +157,17 @@ export interface TerminalRecord {
 
 export interface GmTurnPayload {
   minutesElapsedDelta: number;
-  heatDelta: number;
+  heatDelta?: number;
+  dangerLevel?: DangerLevel;
+  caughtAtHighDanger?: boolean;
   location: string;
   locationId?: string;
-  chapter?: ChapterNumber;
-  act?: number; // legacy compatibility
+  act?: ActNumber;
+  chapter?: number;
   paragraphs: string[];
   terminalOutput?: string | null;
   choices: TurnChoice[];
+  unlockedCoreClues?: CoreClueId[];
   newEvidence?: Array<{
     title: string;
     category?: EvidenceItem['category'];
@@ -157,10 +191,13 @@ export interface GmTurnPayload {
 
 export interface GameState {
   started: boolean;
-  elapsedMinutes: number; // 0 = Thu 23:15 IST; 585 = Fri 09:00 IST
-  heat: number; // 0..100
+  elapsedMinutes: number; // 0 = Thu 11:15 PM; 585 = Fri 09:00 AM
+  heat: number; // 0..100 (mapped cleanly to LOW / MEDIUM / HIGH)
   peakHeat: number;
-  chapter: ChapterNumber;
+  dangerLevel: DangerLevel;
+  peakDanger: DangerLevel;
+  act: ActNumber;
+  coreClues: CoreClueId[];
   location: string;
   locationId: string;
   nodes: ValidatorNode[];

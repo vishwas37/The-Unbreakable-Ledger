@@ -1,361 +1,406 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  applyGmResponse,
-  countHonestNodes,
-  createInitialState,
-  deserializeState,
-  formatClock,
-  formatShortClock,
-  formatSimpleTime,
-  serializeState,
-  STORAGE_KEY,
-  unlockInteractiveClue,
-} from './game/engine';
-import type { ActNumber, AppScreenState, CoreClueId, GameState, GmTurnPayload } from './game/types';
-import { TitleScreen } from './components/TitleScreen';
-import { TopHud } from './components/TopHud';
-import { InteractiveStage } from './components/InteractiveStage';
-import { NarrativeFeed } from './components/NarrativeFeed';
-import { EndingModal, PauseModal } from './components/GameModals';
-import { ScriptReaderModal } from './components/ScriptReaderModal';
+  createGameSim,
+  getHudSnapshot,
+  loadSavedProgress,
+  stepGameSim,
+} from './game/sim';
+import { renderGameCanvas, screenToWorld } from './game/renderer';
+import type { GameSimState, HudSnapshot, InputSnapshot, RunStats } from './game/gameTypes';
+import { GameTitleOverlay } from './components/GameTitleOverlay';
+import { GameHud } from './components/GameHud';
+import { OutcomeModal, PauseModal } from './components/GameModals';
 import { soundFx } from './utils/audio';
 
-function loadSavedState(): GameState | null {
-  try {
-    return deserializeState(window.localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return null;
+function toBodyDataState(mode: GameSimState['mode']): string {
+  if (mode === 'stageclear' || mode === 'victory' || mode === 'gameover') {
+    return 'gameover';
   }
+  return mode;
 }
 
 export default function App() {
-  const [savedSnapshot, setSavedSnapshot] = useState<GameState | null>(() => loadSavedState());
-  const [state, setState] = useState<GameState>(() => {
-    const autostart = new URLSearchParams(window.location.search).get('autostart') === '1';
-    const loaded = loadSavedState();
-    if (autostart) {
-      return loaded && loaded.started ? loaded : { ...createInitialState(), started: true };
-    }
-    return createInitialState();
-  });
+  const initialAutostart =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('autostart') === '1';
 
-  const [screen, setScreen] = useState<AppScreenState>(() => {
-    const autostart = new URLSearchParams(window.location.search).get('autostart') === '1';
-    return autostart ? 'playing' : 'title';
-  });
+  const simRef = useRef<GameSimState | null>(null);
+  if (!simRef.current) {
+    simRef.current = createGameSim(
+      0,
+      initialAutostart ? 'playing' : 'title',
+      0,
+      loadSavedProgress()
+    );
+  }
 
-  const [showScriptReader, setShowScriptReader] = useState(false);
-  const [mobileView, setMobileView] = useState<'board' | 'story'>('board');
-  const [draftInput, setDraftInput] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [lastSubmittedAction, setLastSubmittedAction] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasSizeRef = useRef<{ width: number; height: number }>({ width: 1280, height: 720 });
+  const keysHeldRef = useRef<Set<string>>(new Set());
+  const touchMoveRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const pointerWorldRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
+  const pendingDashRef = useRef(false);
+  const pendingEmpRef = useRef(false);
+
+  const [selectedStage, setSelectedStage] = useState(0);
+  const [hud, setHud] = useState<HudSnapshot>(() => getHudSnapshot(simRef.current!));
+  const [frozenStats, setFrozenStats] = useState<RunStats | null>(null);
   const [muted, setMuted] = useState(false);
 
-  // Mirror game state to document.body.dataset.state for shell hygiene & testability
-  useEffect(() => {
-    document.body.dataset.state = screen;
-  }, [screen]);
+  const clearInputs = useCallback(() => {
+    keysHeldRef.current.clear();
+    touchMoveRef.current = { x: 0, y: 0 };
+    pendingDashRef.current = false;
+    pendingEmpRef.current = false;
+  }, []);
 
-  // Persist active game progress to localStorage
-  useEffect(() => {
-    if (!state.started) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, serializeState(state));
-      setSavedSnapshot(state);
-    } catch {
-      // Ignore storage quota issues
-    }
-  }, [state]);
+  const syncHudNow = useCallback(() => {
+    const sim = simRef.current;
+    if (!sim) return;
+    document.body.dataset.state = toBodyDataState(sim.mode);
+    setHud(getHudSnapshot(sim));
+    setFrozenStats(sim.frozenRunStats);
+  }, []);
 
-  // Transition to gameover modal when ending triggers
-  useEffect(() => {
-    if (state.ending && screen === 'playing') {
-      const timer = window.setTimeout(() => {
-        setScreen('gameover');
-      }, 350);
-      return () => window.clearTimeout(timer);
-    }
-  }, [state.ending, screen]);
+  const startStage = useCallback(
+    (stageIndex: number, carryScore = 0) => {
+      const progress = loadSavedProgress();
+      const sim = createGameSim(stageIndex, 'playing', carryScore, progress);
+      simRef.current = sim;
+      setSelectedStage(sim.stageIndex);
+      clearInputs();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      soundFx.playKeyClick();
+      syncHudNow();
+    },
+    [clearInputs, syncHudNow]
+  );
 
   const handleToggleMute = useCallback(() => {
     const nextMuted = soundFx.toggleMute();
     setMuted(nextMuted);
   }, []);
 
-  // Global Esc (Pause) & M (Mute) shortcuts during play
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (showScriptReader) return;
-      const active = document.activeElement;
-      const isTyping =
-        active &&
-        (active.tagName === 'INPUT' ||
-          active.tagName === 'TEXTAREA' ||
-          active.getAttribute('contenteditable') === 'true');
+  const handlePauseToggle = useCallback(() => {
+    const sim = simRef.current;
+    if (!sim) return;
+    if (sim.mode === 'playing') {
+      sim.mode = 'paused';
+      clearInputs();
+      syncHudNow();
+    } else if (sim.mode === 'paused') {
+      sim.mode = 'playing';
+      clearInputs();
+      syncHudNow();
+    }
+  }, [clearInputs, syncHudNow]);
 
-      if (e.key === 'Escape') {
-        if (screen === 'playing') {
-          e.preventDefault();
-          setScreen('paused');
-        } else if (screen === 'paused') {
-          e.preventDefault();
-          setScreen('playing');
+  const handleRestartStage = useCallback(() => {
+    const sim = simRef.current;
+    if (!sim) return;
+    startStage(sim.stageIndex, sim.stageIndex === 0 ? 0 : Math.max(0, sim.score - 200));
+  }, [startStage]);
+
+  const handleReturnToTitle = useCallback(() => {
+    const progress = loadSavedProgress();
+    const sim = createGameSim(selectedStage, 'title', 0, progress);
+    simRef.current = sim;
+    clearInputs();
+    syncHudNow();
+  }, [selectedStage, clearInputs, syncHudNow]);
+
+  const handleOutcomePrimary = useCallback(() => {
+    const sim = simRef.current;
+    if (!sim) return;
+    if (sim.mode === 'stageclear') {
+      startStage(sim.stageIndex + 1, sim.score);
+    } else if (sim.mode === 'victory') {
+      startStage(0, 0);
+    } else {
+      // Retry current stage on Game Over
+      startStage(sim.stageIndex, 0);
+    }
+  }, [startStage]);
+
+  // Keep refs to callbacks so the single-mount RAF & window listeners never tear down the canvas
+  const callbacksRef = useRef({
+    startStage,
+    handleToggleMute,
+    handlePauseToggle,
+    handleRestartStage,
+    clearInputs,
+    syncHudNow,
+    selectedStage,
+  });
+  callbacksRef.current = {
+    startStage,
+    handleToggleMute,
+    handlePauseToggle,
+    handleRestartStage,
+    clearInputs,
+    syncHudNow,
+    selectedStage,
+  };
+
+  // Single-mount Canvas + ResizeObserver + Unified Input Hub + 60fps Game Loop
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const resizeCanvas = () => {
+      const parent = canvas.parentElement;
+      const w = parent ? parent.clientWidth : window.innerWidth;
+      const h = parent ? parent.clientHeight : window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvasSizeRef.current = { width: w, height: h };
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resizeCanvas();
+    const observer = new ResizeObserver(resizeCanvas);
+    if (canvas.parentElement) observer.observe(canvas.parentElement);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const sim = simRef.current;
+      if (!sim) return;
+      const code = e.code;
+
+      // Prevent browser scrolling on game keys
+      if (
+        code === 'ArrowUp' ||
+        code === 'ArrowDown' ||
+        code === 'ArrowLeft' ||
+        code === 'ArrowRight' ||
+        code === 'Space'
+      ) {
+        e.preventDefault();
+      }
+
+      if (sim.mode === 'title') {
+        if (code === 'Enter' || code === 'Space') {
+          callbacksRef.current.startStage(callbacksRef.current.selectedStage, 0);
         }
         return;
       }
 
-      if (!isTyping && (e.key === 'm' || e.key === 'M') && screen === 'playing') {
-        e.preventDefault();
-        handleToggleMute();
+      if (code === 'Escape' || code === 'KeyP') {
+        if (!e.repeat && (sim.mode === 'playing' || sim.mode === 'paused')) {
+          callbacksRef.current.handlePauseToggle();
+        }
+        return;
+      }
+
+      if (code === 'KeyM' && !e.repeat) {
+        callbacksRef.current.handleToggleMute();
+        return;
+      }
+
+      if (code === 'KeyR' && !e.repeat && sim.mode === 'playing') {
+        callbacksRef.current.handleRestartStage();
+        return;
+      }
+
+      if (sim.mode !== 'playing') return;
+
+      if (!keysHeldRef.current.has(code)) {
+        if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') {
+          pendingDashRef.current = true;
+        }
+        if (code === 'KeyE' || code === 'KeyF') {
+          pendingEmpRef.current = true;
+        }
+      }
+      keysHeldRef.current.add(code);
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysHeldRef.current.delete(e.code);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const sim = simRef.current;
+      if (!sim || sim.mode !== 'playing') return;
+      const rect = canvas.getBoundingClientRect();
+      const world = screenToWorld(e.clientX, e.clientY, rect, sim);
+      pointerWorldRef.current = { x: world.x, y: world.y, active: true };
+    };
+
+    const onCanvasMouseDown = (e: MouseEvent) => {
+      const sim = simRef.current;
+      if (!sim || sim.mode !== 'playing' || e.button !== 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const world = screenToWorld(e.clientX, e.clientY, rect, sim);
+      pointerWorldRef.current = { x: world.x, y: world.y, active: true };
+      pendingEmpRef.current = true;
+    };
+
+    const onFocusLoss = () => {
+      callbacksRef.current.clearInputs();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        callbacksRef.current.clearInputs();
       }
     };
 
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [screen, handleToggleMute, showScriptReader]);
+    window.addEventListener('keydown', onKeyDown, { passive: false });
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('mousedown', onCanvasMouseDown);
+    window.addEventListener('blur', onFocusLoss);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
-  const handleStartNew = useCallback(() => {
-    const fresh: GameState = { ...createInitialState(), started: true };
-    setState(fresh);
-    setDraftInput('');
-    setErrorMessage(null);
-    setLastSubmittedAction(null);
-    setMobileView('board');
-    document.body.dataset.state = 'playing';
-    setScreen('playing');
-    soundFx.playTurnReveal();
+    // Sync initial body dataset
+    if (simRef.current) {
+      document.body.dataset.state = toBodyDataState(simRef.current.mode);
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let lastHudKey = '';
+
+    const frame = (now: number) => {
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const sim = simRef.current!;
+      const held = keysHeldRef.current;
+
+      let moveX = touchMoveRef.current.x;
+      let moveY = touchMoveRef.current.y;
+      if (held.has('KeyA') || held.has('ArrowLeft')) moveX -= 1;
+      if (held.has('KeyD') || held.has('ArrowRight')) moveX += 1;
+      if (held.has('KeyW') || held.has('ArrowUp')) moveY -= 1;
+      if (held.has('KeyS') || held.has('ArrowDown')) moveY += 1;
+
+      const input: InputSnapshot = {
+        moveX,
+        moveY,
+        aimWorldX: pointerWorldRef.current.x,
+        aimWorldY: pointerWorldRef.current.y,
+        hasPointerAim: pointerWorldRef.current.active,
+        dashJustPressed: pendingDashRef.current,
+        empJustPressed: pendingEmpRef.current,
+      };
+      pendingDashRef.current = false;
+      pendingEmpRef.current = false;
+
+      stepGameSim(sim, rawDt, input);
+
+      // Drain audio event queue
+      if (sim.pendingEvents.length > 0) {
+        for (let i = 0; i < sim.pendingEvents.length; i++) {
+          soundFx.playEvent(sim.pendingEvents[i]);
+        }
+        sim.pendingEvents.length = 0;
+      }
+
+      // Render 60fps canvas directly without triggering React
+      const { width, height } = canvasSizeRef.current;
+      renderGameCanvas(ctx, sim, width, height, now / 1000);
+
+      // Sync React HUD ONLY when a displayed HUD value actually changes
+      const snap = getHudSnapshot(sim);
+      const hudKey = `${snap.mode}|${snap.stageIndex}|${snap.hp}|${snap.score}|${snap.timeRemainingSec}|${snap.objectivesDone}|${snap.extractionOpen}|${snap.canInteractNow}|${Math.round(snap.dashReadyRatio * 10)}|${Math.round(snap.empReadyRatio * 10)}|${snap.radio?.line ?? ''}`;
+      if (hudKey !== lastHudKey) {
+        lastHudKey = hudKey;
+        document.body.dataset.state = toBodyDataState(sim.mode);
+        setHud(snap);
+        setFrozenStats(sim.frozenRunStats);
+      }
+
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('mousedown', onCanvasMouseDown);
+      window.removeEventListener('blur', onFocusLoss);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, []);
 
-  const handleResumeSaved = useCallback(() => {
-    const restored = savedSnapshot ?? loadSavedState();
-    if (restored) {
-      setState({ ...restored, started: true });
-      setErrorMessage(null);
-      document.body.dataset.state = restored.ending ? 'gameover' : 'playing';
-      setScreen(restored.ending ? 'gameover' : 'playing');
-      soundFx.playTurnReveal();
-    } else {
-      handleStartNew();
-    }
-  }, [savedSnapshot, handleStartNew]);
-
-  const handleUnlockInteractiveClue = useCallback(
-    (
-      clueId: CoreClueId,
-      options?: {
-        flipNodeId?: number;
-        advanceToAct?: ActNumber;
-        ananyaStatus?: GameState['ananyaStatus'];
-        captivesStatus?: GameState['captivesStatus'];
-        blockLocked?: boolean;
-      }
-    ) => {
-      soundFx.playTurnReveal();
-      setState((prev) => unlockInteractiveClue(prev, clueId, options));
-    },
-    []
-  );
-
-  const handleSubmitAction = useCallback(
-    async (rawAction: string) => {
-      const action = rawAction.trim();
-      if (!action || isSubmitting || state.ending) return;
-
-      soundFx.playKeyClick();
-      setIsSubmitting(true);
-      setErrorMessage(null);
-      setLastSubmittedAction(action);
-      setDraftInput('');
-      setMobileView('story');
-
-      try {
-        const res = await fetch('/api/turn', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action,
-            stateSummary: {
-              clockDisplay: formatClock(state.elapsedMinutes),
-              simpleTime: formatSimpleTime(state.elapsedMinutes),
-              elapsedMinutes: state.elapsedMinutes,
-              heat: state.heat,
-              dangerLevel: state.dangerLevel,
-              act: state.act,
-              coreClues: state.coreClues,
-              location: state.location,
-              locationId: state.locationId,
-              honestNodes: countHonestNodes(state.nodes),
-              flippedNodeIds: state.nodes
-                .filter((n) => n.status === 'honest')
-                .map((n) => n.id),
-              evidence: state.evidence.map((e) => e.title),
-              ananyaStatus: state.ananyaStatus,
-              captivesStatus: state.captivesStatus,
-              hash9F4AStatus: state.hash9F4AStatus,
-              patternUnlocked: state.patternUnlocked,
-              manifestUnlocked: state.manifestUnlocked,
-              hosurLedgerFound: state.hosurLedgerFound,
-              blockLocked: state.blockLocked,
-              characters: state.characters.map((c) => ({
-                id: c.id,
-                name: c.name,
-                disposition: c.disposition,
-              })),
-            },
-            recentHistory: state.turns.slice(-5).map((t) => ({
-              playerAction: t.playerAction,
-              location: t.location,
-              clockDisplay: t.simpleTime,
-              narrativeSummary: t.paragraphs.join(' '),
-            })),
-          }),
-        });
-
-        const data = (await res.json()) as GmTurnPayload & { error?: string };
-
-        if (!res.ok) {
-          throw new Error(data.error || `Request failed with status ${res.status}`);
-        }
-
-        setState((latest) => {
-          const nextState = applyGmResponse(latest, action, data);
-          if (nextState.dangerLevel === 'HIGH' && latest.dangerLevel !== 'HIGH') {
-            soundFx.playAlertSting();
-          } else {
-            soundFx.playTurnReveal();
-          }
-          return nextState;
-        });
-      } catch (err: unknown) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : 'Unable to reach the Game Master service. Please retry.';
-        setErrorMessage(msg);
-      } finally {
-        setIsSubmitting(false);
-      }
-    },
-    [isSubmitting, state]
-  );
-
-  const handleRetryLast = useCallback(() => {
-    if (lastSubmittedAction) {
-      void handleSubmitAction(lastSubmittedAction);
-    }
-  }, [handleSubmitAction, lastSubmittedAction]);
-
-  if (screen === 'title') {
-    return (
-      <>
-        <TitleScreen
-          hasSavedCase={Boolean(
-            savedSnapshot && savedSnapshot.started && savedSnapshot.turns.length > 1
-          )}
-          savedClock={savedSnapshot ? formatShortClock(savedSnapshot.elapsedMinutes) : undefined}
-          savedLocation={savedSnapshot?.location}
-          onStartNew={handleStartNew}
-          onResumeSaved={handleResumeSaved}
-          onOpenScript={() => setShowScriptReader(true)}
-        />
-        {showScriptReader && (
-          <ScriptReaderModal onClose={() => setShowScriptReader(false)} />
-        )}
-      </>
-    );
-  }
-
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#0B0E11] text-[#E6EDF3]">
-      <TopHud
-        state={state}
-        muted={muted}
-        onToggleMute={handleToggleMute}
-        onPause={() => setScreen('paused')}
+    <main className="relative h-screen w-screen overflow-hidden bg-[#090D12] select-none">
+      {/* Isolated Full-Bleed 60fps Game Canvas */}
+      <canvas
+        ref={canvasRef}
+        data-testid="game-canvas"
+        className="block h-full w-full cursor-crosshair touch-none"
       />
 
-      {/* Mobile View Switcher (< lg) */}
-      <div className="flex shrink-0 border-b border-slate-800/90 bg-[#0B0E11] lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileView('board')}
-          className={`flex-1 py-2.5 font-telemetry text-xs border-b-2 transition-colors cursor-pointer ${
-            mobileView === 'board'
-              ? 'border-emerald-500 text-slate-100 font-semibold'
-              : 'border-transparent text-slate-400'
-          }`}
-        >
-          Interactive Board ({state.coreClues.length}/4)
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileView('story')}
-          className={`flex-1 py-2.5 font-telemetry text-xs border-b-2 transition-colors cursor-pointer ${
-            mobileView === 'story'
-              ? 'border-emerald-500 text-slate-100 font-semibold'
-              : 'border-transparent text-slate-400'
-          }`}
-        >
-          Scene &amp; Choices
-        </button>
-      </div>
+      {/* Title Screen Layered Over Live Animated Rainy Nava-Sima Canvas */}
+      {hud.mode === 'title' && (
+        <GameTitleOverlay
+          bestScore={hud.bestScore}
+          highestUnlockedStage={hud.highestUnlockedStage}
+          selectedStage={selectedStage}
+          onSelectStage={(idx) => {
+            setSelectedStage(idx);
+            const progress = loadSavedProgress();
+            simRef.current = createGameSim(idx, 'title', 0, progress);
+            syncHudNow();
+          }}
+          onStartGame={(idx) => startStage(idx ?? selectedStage, 0)}
+        />
+      )}
 
-      {/* Clean 2-Column Workspace: Visual Interactive Board (Left) + Bite-Sized Scene & Choices (Right) */}
-      <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <div
-          className={`min-h-0 min-w-0 flex-1 flex-col ${
-            mobileView === 'board' ? 'flex' : 'hidden lg:flex'
-          }`}
-        >
-          <InteractiveStage
-            state={state}
-            isSubmitting={isSubmitting}
-            onUnlockClue={handleUnlockInteractiveClue}
-            onTriggerAction={(a) => void handleSubmitAction(a)}
-          />
-        </div>
+      {/* Perimeter Game HUD (Playing & Paused) */}
+      {(hud.mode === 'playing' || hud.mode === 'paused') && (
+        <GameHud
+          hud={hud}
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          onPause={handlePauseToggle}
+          onRestart={handleRestartStage}
+          onTouchMove={(dx, dy) => {
+            touchMoveRef.current = { x: dx, y: dy };
+          }}
+          onTouchDash={() => {
+            pendingDashRef.current = true;
+          }}
+          onTouchEmp={() => {
+            pendingEmpRef.current = true;
+          }}
+        />
+      )}
 
-        <div
-          className={`min-h-0 ${
-            mobileView === 'story' ? 'flex w-full lg:w-auto' : 'hidden lg:flex'
-          }`}
-        >
-          <NarrativeFeed
-            turns={state.turns}
-            draftInput={draftInput}
-            onDraftInputChange={setDraftInput}
-            onSubmitAction={(a) => void handleSubmitAction(a)}
-            isSubmitting={isSubmitting}
-            errorMessage={errorMessage}
-            onRetryLast={handleRetryLast}
-            disabled={Boolean(state.ending)}
-          />
-        </div>
-      </main>
-
-      {screen === 'paused' && (
+      {/* Pause Modal */}
+      {hud.mode === 'paused' && (
         <PauseModal
-          state={state}
-          onResume={() => setScreen('playing')}
-          onOpenScript={() => setShowScriptReader(true)}
-          onRestart={handleStartNew}
-          onReturnTitle={() => setScreen('title')}
+          stageTitle={hud.stageTitle}
+          onResume={handlePauseToggle}
+          onRestart={handleRestartStage}
+          onTitle={handleReturnToTitle}
         />
       )}
 
-      {screen === 'gameover' && state.ending && (
-        <EndingModal
-          ending={state.ending}
-          state={state}
-          onPlayAgain={handleStartNew}
-          onReturnTitle={() => setScreen('title')}
-        />
-      )}
-
-      {showScriptReader && (
-        <ScriptReaderModal onClose={() => setShowScriptReader(false)} />
-      )}
-    </div>
+      {/* Stage Clear / Victory / Game Over Modal */}
+      {(hud.mode === 'stageclear' || hud.mode === 'victory' || hud.mode === 'gameover') &&
+        frozenStats && (
+          <OutcomeModal
+            variant={hud.mode}
+            stats={frozenStats}
+            onPrimaryAction={handleOutcomePrimary}
+            onSecondaryAction={handleReturnToTitle}
+          />
+        )}
+    </main>
   );
 }

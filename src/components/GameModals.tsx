@@ -1,132 +1,59 @@
 import React from 'react';
-import { Download, RotateCcw, Play, Home, BookOpen } from 'lucide-react';
-import {
-  countHonestNodes,
-  exportTranscriptText,
-  formatShortClock,
-} from '../game/engine';
-import { ACT_TITLES } from '../game/lore';
-import type { EndingType, GameState } from '../game/types';
+import { ArrowRight, Play, RotateCcw, ShieldAlert, Trophy } from 'lucide-react';
+import type { RunStats } from '../game/gameTypes';
 
 interface PauseModalProps {
-  state: GameState;
+  stageTitle: string;
   onResume: () => void;
-  onOpenScript: () => void;
   onRestart: () => void;
-  onReturnTitle: () => void;
+  onTitle: () => void;
 }
 
 export const PauseModal: React.FC<PauseModalProps> = ({
-  state,
+  stageTitle,
   onResume,
-  onOpenScript,
   onRestart,
-  onReturnTitle,
+  onTitle,
 }) => {
-  const handleDownloadTranscript = () => {
-    const content = exportTranscriptText(state);
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'the-unbreakable-ledger-transcript.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="pause-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      aria-labelledby="pause-heading"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4"
+      style={{ backgroundColor: 'rgba(6, 10, 15, 0.84)' }}
     >
-      <div className="w-full max-w-md rounded-md border border-slate-700 bg-[#12171D] p-6 space-y-6">
-        <div className="space-y-1.5">
-          <p className="font-telemetry text-xs text-slate-400">
-            Act {state.act}: {ACT_TITLES[state.act]} <span aria-hidden="true">·</span>{' '}
-            {formatShortClock(state.elapsedMinutes)}
-          </p>
-          <h2 id="pause-modal-title" className="font-ui text-2xl font-bold text-slate-100">
-            ಸಾಕ್ಷಿ // Case Menu
+      <div className="w-full max-w-sm rounded-lg border border-slate-700 bg-[#0D131A] p-6 shadow-2xl space-y-5">
+        <div className="space-y-1">
+          <div className="font-telemetry text-[11px] text-emerald-400">MISSION PAUSED</div>
+          <h2 id="pause-heading" className="font-ui text-2xl font-bold text-slate-100">
+            {stageTitle}
           </h2>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 border-y border-slate-800 py-4 font-telemetry">
-          <div>
-            <div className="text-[11px] text-slate-400">Danger</div>
-            <div
-              className={`text-lg font-semibold ${
-                state.dangerLevel === 'HIGH'
-                  ? 'text-red-400'
-                  : state.dangerLevel === 'MEDIUM'
-                  ? 'text-amber-400'
-                  : 'text-emerald-400'
-              }`}
-            >
-              {state.dangerLevel}
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Core Clues</div>
-            <div className="text-lg font-semibold text-emerald-400">
-              {state.coreClues.length}/4
-            </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Honest Nodes</div>
-            <div className="text-lg font-semibold text-slate-100">
-              {countHonestNodes(state.nodes)}/42
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2.5">
+        <div className="space-y-2.5">
           <button
             type="button"
             onClick={onResume}
-            className="inline-flex w-full items-center justify-center gap-2 rounded bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-[#06130E] hover:bg-emerald-500 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-emerald-500 px-5 py-3 font-ui text-sm font-bold text-[#05120D] hover:bg-emerald-400 transition-colors cursor-pointer"
           >
-            <Play className="h-4 w-4" />
-            Resume Investigation
+            <Play className="h-4 w-4 fill-current" />
+            <span>Resume Mission</span>
           </button>
-
-          <button
-            type="button"
-            onClick={onOpenScript}
-            className="inline-flex w-full items-center justify-center gap-2 rounded border border-slate-700 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800/60 transition-colors cursor-pointer"
-          >
-            <BookOpen className="h-4 w-4" />
-            Read Reference Script
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownloadTranscript}
-            className="inline-flex w-full items-center justify-center gap-2 rounded border border-slate-700 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800/60 transition-colors cursor-pointer"
-          >
-            <Download className="h-4 w-4" />
-            Export Case Transcript
-          </button>
-
           <button
             type="button"
             onClick={onRestart}
-            className="inline-flex w-full items-center justify-center gap-2 rounded border border-slate-700 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800/60 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-slate-700 bg-[#131B24] px-5 py-2.5 font-ui text-sm font-medium text-slate-200 hover:border-slate-500 transition-colors cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
-            Restart Case
+            <span>Restart Stage</span>
           </button>
-
           <button
             type="button"
-            onClick={onReturnTitle}
-            className="inline-flex w-full items-center justify-center gap-2 rounded border border-slate-800 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer"
+            onClick={onTitle}
+            className="w-full rounded-md border border-slate-800 bg-transparent px-5 py-2.5 font-ui text-sm font-medium text-slate-400 hover:text-slate-100 hover:border-slate-600 transition-colors cursor-pointer"
           >
-            <Home className="h-4 w-4" />
-            Return to Title
+            Title Screen
           </button>
         </div>
       </div>
@@ -134,133 +61,135 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   );
 };
 
-interface EndingModalProps {
-  ending: EndingType;
-  state: GameState;
-  onPlayAgain: () => void;
-  onReturnTitle: () => void;
+interface OutcomeModalProps {
+  variant: 'stageclear' | 'victory' | 'gameover';
+  stats: RunStats;
+  onPrimaryAction: () => void;
+  onSecondaryAction: () => void;
 }
 
-const ENDING_COPY: Record<
-  EndingType,
-  {
-    kicker: string;
-    title: string;
-    accentClass: string;
-    summary: string;
-    epilogue?: string;
-  }
-> = {
-  TRUE_ENDING: {
-    kicker: 'Win · ಸಾಕ್ಷಿ // 22+ Honest Nodes Locked Before 09:00 AM',
-    title: 'The Crimson Wall',
-    accentClass: 'text-emerald-400',
-    summary:
-      'Ananya is safe, Raghav and Inspector Mahesh cleared Banyan Ridge before the vans could roll, and Dr. Shanta Devi’s Tumakuru YubiKey and rural BSNL phone tree broke Hegde’s 22/42 cloud quorum. Just before 09:00 AM inside Vidhana Soudha’s Mysore marble hall, the 40-foot emerald screen snaps violently crimson in front of the world—halting the ₹9,500-crore bond cold.',
-    epilogue:
-      'Three weeks later, the blue tin barricades at Node 412 are gone. Beside the red panic bar sits a bright yellow mechanical bell switch wired straight to a twelve-volt siren pole. Ananya walks past with her green inhaler clipped to her lanyard and gives you a quiet nod.',
-  },
-  HARD_FORK_STANDOFF: {
-    kicker: 'Partial Win · 21 / 42 Public Hard-Fork Freeze',
-    title: 'Half-Truth',
-    accentClass: 'text-amber-400',
-    summary:
-      'Banyan Ridge was cleared in time and Dr. Shanta’s key split Sakshi 21 against 21—freezing the ₹9,500-crore bond signing at Vidhana Soudha. Without a 22nd rural key to seal the breach permanently, Hegde’s lawyers immediately rush to High Court to fight the freeze.',
-  },
-  PYRRHIC_VICTORY: {
-    kicker: 'Partial Win · Bond Halted, Banyan Ridge Tipped Off Early',
-    title: 'Half-Truth',
-    accentClass: 'text-amber-400',
-    summary:
-      'You exposed Siddharth Hegde and turned Vidhana Soudha’s 40-foot Sakshi screen crimson before 09:00 AM, killing the ₹9,500-crore bond on the spot. Yet because the ledger went red before Raghav and Mahesh reached Banyan Ridge, Nair tipped off the estate and the Tempo Travellers cleared the border an hour before the raid.',
-  },
-  SYSTEMIC_BURIAL_CLOCK: {
-    kicker: 'Game Over · 09:00 AM Reached Under a Green Board',
-    title: 'Buried in Green',
-    accentClass: 'text-red-400',
-    summary:
-      'The clock strikes 09:00 AM at Vidhana Soudha while Sakshi still glows spotless emerald. Kaveri Civic Cloud holds 22/42 votes, the ₹9,500-crore bond is signed to polite applause, Plot 9-E is scrubbed to concrete before noon, and Ananya’s case stays filed as a resolved self-clear.',
-  },
-  SYSTEMIC_BURIAL_HEAT: {
-    kicker: 'Game Over · Caught Under HIGH Danger Lookout',
-    title: 'Buried in Green',
-    accentClass: 'text-red-400',
-    summary:
-      'Bengaluru police interceptors box you in before the rural hardware keys can break the 22/42 cloud quorum. Under Hegde’s emergency lookout order, your laptop and drive are sealed into lockup—and at nine o’clock sharp, Vidhana Soudha’s emerald board never blinks once.',
-  },
-};
-
-export const EndingModal: React.FC<EndingModalProps> = ({
-  ending,
-  state,
-  onPlayAgain,
-  onReturnTitle,
+export const OutcomeModal: React.FC<OutcomeModalProps> = ({
+  variant,
+  stats,
+  onPrimaryAction,
+  onSecondaryAction,
 }) => {
-  const copy = ENDING_COPY[ending];
+  const isVictory = variant === 'victory';
+  const isClear = variant === 'stageclear';
+  const isDefeat = variant === 'gameover';
+
+  const accentBorder = isVictory
+    ? 'border-red-500/80'
+    : isClear
+    ? 'border-emerald-500/80'
+    : 'border-amber-500/80';
+
+  const kickerColor = isVictory
+    ? 'text-red-400'
+    : isClear
+    ? 'text-emerald-400'
+    : 'text-amber-400';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="ending-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      aria-labelledby="outcome-heading"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4"
+      style={{ backgroundColor: 'rgba(6, 10, 15, 0.86)' }}
     >
-      <div className="w-full max-w-lg rounded-md border border-slate-700 bg-[#12171D] p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div
+        className={`w-full max-w-md rounded-lg border ${accentBorder} bg-[#0D131A] p-6 sm:p-7 shadow-2xl space-y-6`}
+      >
         <div className="space-y-2">
-          <p className={`font-telemetry text-xs ${copy.accentClass}`}>{copy.kicker}</p>
-          <h2 id="ending-modal-title" className="font-ui text-3xl font-bold text-slate-100">
-            {copy.title}
+          <div className={`inline-flex items-center gap-2 font-telemetry text-xs font-semibold ${kickerColor}`}>
+            {isDefeat ? (
+              <ShieldAlert className="h-4 w-4" />
+            ) : (
+              <Trophy className="h-4 w-4" />
+            )}
+            <span>
+              {isVictory && 'BLOCK 0xE71C LOCKED · VIDHANA SOUDHA CRIMSON'}
+              {isClear && `STAGE ${stats.stageIndex + 1} CLEARED`}
+              {isDefeat &&
+                (stats.defeatReason === 'timeout'
+                  ? '09:00 AM DEADLINE PASSED'
+                  : 'INTERCEPTED BY NAVA-SIMA SECURITY')}
+            </span>
+          </div>
+
+          <h2 id="outcome-heading" className="font-ui text-2xl sm:text-3xl font-extrabold text-slate-50">
+            {isVictory && 'The Crimson Wall'}
+            {isClear && stats.stageTitle}
+            {isDefeat && 'Buried in Green'}
           </h2>
+
+          <p className="font-ui text-sm text-slate-300 leading-relaxed">
+            {isVictory &&
+              'All 4 rural hardware keys synced! The Sakshi board flashed crimson across Bengaluru before the 09:00 AM signing.'}
+            {isClear &&
+              'Evidence secured and extraction clean. Advance to the next sector before Siddharth Hegde seals the corridor.'}
+            {isDefeat &&
+              (stats.defeatReason === 'timeout'
+                ? 'The 09:00 AM sovereign bond signing went through while the board stayed green. Try a faster route!'
+                : 'Security drones locked onto Kavya. Use Space to dash through laser locks and E to EMP-stun guards!')}
+          </p>
         </div>
 
-        <div className="space-y-3.5 font-narrative text-[15.5px] leading-[1.7] text-slate-300">
-          <p>{copy.summary}</p>
-          {copy.epilogue && (
-            <p className="text-slate-400 italic border-t border-slate-800 pt-3.5">
-              {copy.epilogue}
-            </p>
-          )}
-        </div>
+        {/* 3 Tabular Run Stats */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="rounded border border-slate-800 bg-[#090D12] p-3">
+            <div className="font-telemetry text-[10px] text-slate-400">SCORE</div>
+            <div className="font-telemetry text-lg font-bold text-slate-100 tabular-nums mt-0.5">
+              {stats.score}
+            </div>
+          </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-y border-slate-800 py-4 font-telemetry">
-          <div>
-            <div className="text-[11px] text-slate-400">Final Time</div>
-            <div className="text-sm font-semibold text-slate-100">
-              {formatShortClock(state.elapsedMinutes)}
+          <div className="rounded border border-slate-800 bg-[#090D12] p-3">
+            <div className="font-telemetry text-[10px] text-slate-400">
+              {isDefeat ? 'PROGRESS' : 'TIME'}
+            </div>
+            <div className="font-telemetry text-lg font-bold text-emerald-400 tabular-nums mt-0.5">
+              {isDefeat
+                ? `${stats.objectivesDone}/${stats.objectivesTotal}`
+                : `${stats.timeElapsedSec}s`}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Core Clues</div>
-            <div className="text-sm font-semibold text-emerald-400">
-              {state.coreClues.length} / 4
+
+          <div className="rounded border border-slate-800 bg-[#090D12] p-3">
+            <div className="font-telemetry text-[10px] text-slate-400">
+              {isVictory ? 'QUORUM' : 'BEST'}
             </div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Peak Danger</div>
-            <div className="text-sm font-semibold text-amber-400">{state.peakDanger}</div>
-          </div>
-          <div>
-            <div className="text-[11px] text-slate-400">Honest Nodes</div>
-            <div className="text-sm font-semibold text-slate-100">
-              {countHonestNodes(state.nodes)} / 42
+            <div className="font-telemetry text-lg font-bold text-amber-300 tabular-nums mt-0.5">
+              {isVictory ? `${stats.honestNodes}/42` : stats.bestScore}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Primary & Secondary Actions */}
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             data-start="true"
-            onClick={onPlayAgain}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-[#06130E] hover:bg-emerald-500 transition-colors cursor-pointer whitespace-nowrap"
+            onClick={onPrimaryAction}
+            className={`flex-1 inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-ui text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              isVictory
+                ? 'bg-red-600 text-white hover:bg-red-500'
+                : 'bg-emerald-500 text-[#05120D] hover:bg-emerald-400'
+            }`}
           >
-            <RotateCcw className="h-4 w-4" />
-            Play Again
+            <span>
+              {isClear && `Next Stage (${stats.stageIndex + 2}/4)`}
+              {isVictory && 'Play Again'}
+              {isDefeat && 'Try Again'}
+            </span>
+            <ArrowRight className="h-4 w-4" />
           </button>
+
           <button
             type="button"
-            onClick={onReturnTitle}
-            className="inline-flex items-center justify-center gap-2 rounded border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800/60 transition-colors cursor-pointer whitespace-nowrap"
+            onClick={onSecondaryAction}
+            className="rounded-md border border-slate-700 bg-[#131B24] px-4 py-3 font-ui text-sm font-medium text-slate-200 hover:border-slate-500 transition-colors cursor-pointer whitespace-nowrap"
           >
             Title Screen
           </button>

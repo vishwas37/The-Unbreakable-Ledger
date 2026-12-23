@@ -16,7 +16,7 @@ export class KioskNode {
 
     // quartz pad on top
     const quartzGeo = new THREE.PlaneGeometry(1.2, 0.8);
-    const quartzMat = new THREE.MeshStandardMaterial({ color: 0xffeer, metalness: 0.2, roughness: 0.8 });
+    const quartzMat = new THREE.MeshStandardMaterial({ color: 0xffeebb, metalness: 0.2, roughness: 0.8 });
     this.quartzPad = new THREE.Mesh(quartzGeo, quartzMat);
     this.quartzPad.position.set(0, 1.7, 0);
     this.mesh.add(this.quartzPad);

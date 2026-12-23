@@ -6,6 +6,7 @@ import { KioskNode } from '../entities/KioskNode';
 import { PatrolSUV } from '../entities/PatrolSUV';
 import { ServerRack } from '../entities/ServerRack';
 import AudioManager from '../utils/AudioManager';
+import MinimalHUD from '../ui/MinimalHUD';
 
 export class SceneManager {
   constructor() {
@@ -80,6 +81,10 @@ export class SceneManager {
       }
     });
 
+    // ---- HUD ----
+    this.hud = new MinimalHUD();
+    this.hud.render(); // initial render
+
     this.lastTime = 0;
     this.animate = this.animate.bind(this);
   }
@@ -126,9 +131,13 @@ export class SceneManager {
     const suvDist = playerPos.distanceTo(this.suv.mesh.position);
     if (suvDist < 30) {
       this.audio.playOnce('suv_whine', { loop: true });
-    } else {
-      // stop the whine when far away (we just keep a flag; actual stop would need source reference)
     }
+
+    // update HUD signal bars based on SUV jammer factor
+    const jamFactor = this.suv.getJamSignalFactor(); // 0‑1
+    // map to 0‑3 bars (inverse: higher jam = fewer bars)
+    const bars = Math.max(0, Math.min(3, 3 - Math.floor(jamFactor * 3)));
+    this.hud.setSignalBars(bars);
 
     this.renderer.render(this.scene, this.camera);
     requestAnimationFrame(this.animate);

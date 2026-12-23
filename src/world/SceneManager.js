@@ -22,9 +22,26 @@ export class SceneManager {
     // simple fog for night atmosphere
     this.scene.fog = new THREE.Fog(0x05050f, 10, 50);
 
-    // rain particles placeholder
-    this.rain = new THREE.Group();
-    this.scene.add(this.rain);
+    // ---- Ground: wet granite floor ----
+    const groundGeo = new THREE.PlaneGeometry(200, 200);
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0x2b2b2b,
+      roughness: 0.9,
+      metalness: 0.1,
+      side: THREE.DoubleSide
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    this.scene.add(ground);
+
+    // Hemisphere light for sky feel
+    const hemiLight = new THREE.HemisphereLight(0x88c0d0, 0x444444, 1.2);
+    this.scene.add(hemiLight);
+
+    // Ambient light
+    const ambientLight = new THREE.AmbientLight(0x333333, 0.6);
+    this.scene.add(ambientLight);
 
     // ---- Build the four atmospheric zones ----
     this.builder = new NavaSimaBuilder(this.scene);
@@ -40,25 +57,69 @@ export class SceneManager {
     // Plot 9‑E server rack
     this.serverRack = new ServerRack(this.scene, new THREE.Vector3(0, -2, 0));
 
-    // ---- Reactive streetlamps (6 in Sector 4) ----
+    // ---- Reactive streetlamps (12 in Sector 4) ----
     this.lamps = [];
     const lampPositions = [
-      { x: -10, z: -5 },
-      { x: -5, z: -5 },
+      { x: -12, z: -5 },
+      { x: -9, z: -5 },
+      { x: -6, z: -5 },
+      { x: -3, z: -5 },
       { x: 0, z: -5 },
-      { x: 5, z: -5 },
-      { x: 10, z: -5 },
+      { x: 3, z: -5 },
+      { x: 6, z: -5 },
+      { x: 9, z: -5 },
+      { x: 12, z: -5 },
       { x: 15, z: -5 },
+      { x: 18, z: -5 },
+      { x: 21, z: -5 },
     ];
     for (const pos of lampPositions) {
       const lamp = new StreetLamp(this.scene, pos);
       this.lamps.push(lamp);
     }
 
+    // ---- Simple buildings / signage along the boulevard ----
+    const buildingColors = [0x333333, 0x2a2a2a, 0x444444];
+    const buildingPositions = [
+      { x: -10, z: -2 },
+      { x: -4, z: -2 },
+      { x: 4, z: -2 },
+      { x: 10, z: -2 },
+    ];
+    for (const bp of buildingPositions) {
+      const w = 5, h = 8, d = 4;
+      const boxGeo = new THREE.BoxGeometry(w, h, d);
+      const boxMat = new THREE.MeshStandardMaterial({ color: buildingColors[Math.floor(Math.random() * buildingColors.length)] });
+      const box = new THREE.Mesh(boxGeo, boxMat);
+      box.position.set(bp.x, h / 2, bp.z);
+      box.rotation.y = Math.random() * Math.PI / 2;
+      this.scene.add(box);
+    }
+
+    // ---- Simple trees (cylinders with green material) ----
+    const treePositions = [
+      { x: -11, z: -3 },
+      { x: -7, z: -3 },
+      { x: -1, z: -3 },
+      { x: 5, z: -3 },
+      { x: 9, z: -3 },
+    ];
+    const treeTrunkGeo = new THREE.CylinderGeometry(0.2, 0.4, 2, 8);
+    const treeLeafGeo = new THREE.SphereGeometry(0.8, 12, 12);
+    const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b });
+    const treeLeafMat = new THREE.MeshStandardMaterial({ color: 0x228b22, roughness: 0.7 });
+    for (const tp of treePositions) {
+      const trunk = new THREE.Mesh(treeTrunkGeo, treeTrunkMat);
+      trunk.position.set(tp.x, 1, tp.z);
+      this.scene.add(trunk);
+      const leaves = new THREE.Mesh(treeLeafGeo, treeLeafMat);
+      leaves.position.set(tp.x, 2.5, tp.z);
+      this.scene.add(leaves);
+    }
+
     // ---- Audio ----
     this.audio = new AudioManager();
     this.audio.init();
-    // Load placeholder sounds (replace with actual URLs or base64 data)
     this.audio.load('alarm', 'https://example.com/sounds/alarm.mp3');
     this.audio.load('suv_whine', 'https://example.com/sounds/suv_whine.mp3');
     this.audio.load('cable_yank', 'https://example.com/sounds/cable_yank.mp3');

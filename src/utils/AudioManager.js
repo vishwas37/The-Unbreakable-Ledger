@@ -21,6 +21,21 @@ class AudioManager {
     this.sounds.set(key, buffer);
   }
 
+  // Load a base64‑encoded audio buffer (data URI) and store it under a key
+  async loadBase64(key, base64DataUri) {
+    // data URI format: "data:audio/mp3;base64,...."
+    const base64 = base64DataUri.split(',')[1];
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: 'audio/mp3' });
+    const arrayBuffer = await new Promise(resolve => blob.arrayBuffer());
+    const buffer = await this.context.decodeAudioData(arrayBuffer);
+    this.sounds.set(key, buffer);
+  }
+
   play(key, options = {}) {
     const buffer = this.sounds.get(key);
     if (!buffer) {

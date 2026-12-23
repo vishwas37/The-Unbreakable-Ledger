@@ -5,6 +5,7 @@ import { NavaSimaBuilder } from './NavaSimaBuilder';
 import { KioskNode } from '../entities/KioskNode';
 import { PatrolSUV } from '../entities/PatrolSUV';
 import { ServerRack } from '../entities/ServerRack';
+import AudioManager from '../utils/AudioManager';
 
 export class SceneManager {
   constructor() {
@@ -53,12 +54,22 @@ export class SceneManager {
       this.lamps.push(lamp);
     }
 
+    // ---- Audio ----
+    this.audio = new AudioManager();
+    this.audio.init();
+    // Load placeholder sounds (replace with actual URLs or base64 data)
+    this.audio.load('alarm', 'https://example.com/sounds/alarm.mp3');
+    this.audio.load('suv_whine', 'https://example.com/sounds/suv_whine.mp3');
+    this.audio.load('cable_yank', 'https://example.com/sounds/cable_yank.mp3');
+    this.audio.load('kiosk_click', 'https://example.com/sounds/kiosk_click.mp3');
+
     // ---- Input handling ----
     this.cableYankHeld = false;
     this.cableYankStart = 0;
     window.addEventListener('keydown', (e) => {
       if (e.code === 'KeyE') {
         this.kiosk.triggerAlarm();
+        this.audio.playOnce('kiosk_click');
         this.cableYankHeld = true;
         this.cableYankStart = performance.now();
       }
@@ -107,7 +118,16 @@ export class SceneManager {
     // handle UPS cable yank QTE (hold E for 1.5 s)
     if (this.cableYankHeld && performance.now() - this.cableYankStart > 1500) {
       await this.serverRack.yankCable();
+      this.audio.playOnce('cable_yank');
       this.cableYankHeld = false;
+    }
+
+    // play SUV whine while SUV is within audible range (simple distance check)
+    const suvDist = playerPos.distanceTo(this.suv.mesh.position);
+    if (suvDist < 30) {
+      this.audio.playOnce('suv_whine', { loop: true });
+    } else {
+      // stop the whine when far away (we just keep a flag; actual stop would need source reference)
     }
 
     this.renderer.render(this.scene, this.camera);

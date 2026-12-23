@@ -1,7 +1,10 @@
 // SceneManager – renderer, rain, fog, bloom, game loop stub
-
 import * as THREE from 'three';
 import { StreetLamp } from './StreetLamp';
+import { NavaSimaBuilder } from './NavaSimaBuilder';
+import { KioskNode } from '../entities/KioskNode';
+import { PatrolSUV } from '../entities/PatrolSUV';
+import { ServerRack } from '../entities/ServerRack';
 
 export class SceneManager {
   constructor() {
@@ -21,29 +24,69 @@ export class SceneManager {
     this.rain = new THREE.Group();
     this.scene.add(this.rain);
 
-    // bloom postprocess not added here (would need EffectComposer)
+    // ---- Build the four atmospheric zones ----
+    this.builder = new NavaSimaBuilder(this.scene);
+    this.builder.init();
 
+    // ---- Place specific entities ----
+    // Node 412 kiosk at origin
+    this.kiosk = new KioskNode(this.scene, new THREE.Vector3(0, 0, 0));
+
+    // Patrol SUV starting left of the scene, moving right
+    this.suv = new PatrolSUV(this.scene, new THREE.Vector3(-20, 0, 0));
+
+    // Plot 9‑E server rack
+    this.serverRack = new ServerRack(this.scene, new THREE.Vector3(0, -2, 0));
+
+    // ---- Reactive streetlamps (6 in Sector 4) ----
     this.lamps = [];
+    const lampPositions = [
+      { x: -10, z: -5 },
+      { x: -5, z: -5 },
+      { x: 0, z: -5 },
+      { x: 5, z: -5 },
+      { x: 10, z: -5 },
+      { x: 15, z: -5 },
+    ];
+    for (const pos of lampPositions) {
+      const lamp = new StreetLamp(this.scene, pos);
+      this.lamps.push(lamp);
+    }
+
     this.lastTime = 0;
     this.animate = this.animate.bind(this);
-  }
-
-  addLamp(position) {
-    const lamp = new StreetLamp(this.scene, position);
-    this.lamps.push(lamp);
-    return lamp;
   }
 
   async animate(timestamp) {
     const dt = (timestamp - this.lastTime) / 1000;
     this.lastTime = timestamp;
 
-    // player pos placeholder – replace with actual player position
+    // player pos – use camera position as stand‑in
     const playerPos = this.camera.position.clone();
 
+    // update streetlamps
     for (const lamp of this.lamps) {
       lamp.update(playerPos, dt);
     }
+
+    // update kiosk countdown
+    this.kiosk.update(dt);
+
+    // update SUV (move + headlight pulse + jammer effect)
+    this.suv.update(dt, playerPos);
+
+    // update server rack purge progress
+    this.serverRack.update(dt);
+
+    // simple rain fall (offset positions each frame)
+    const rainAttr = this.rain.geometry.attributes.position;
+    for (let i = 0; i < 200; i++) {
+      let y = rainAttr.getY(i);
+      y -= dt * 20; // fall speed
+      if (y < 0) y = 30;
+      rainAttr.setY(i, y);
+    }
+    rainAttr.needsUpdate = true;
 
     this.renderer.render(this.scene, this.camera);
     requestAnimationFrame(this.animate);

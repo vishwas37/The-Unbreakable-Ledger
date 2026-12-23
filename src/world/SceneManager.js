@@ -53,6 +53,22 @@ export class SceneManager {
       this.lamps.push(lamp);
     }
 
+    // ---- Input handling ----
+    this.cableYankHeld = false;
+    this.cableYankStart = 0;
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyE') {
+        this.kiosk.triggerAlarm();
+        this.cableYankHeld = true;
+        this.cableYankStart = performance.now();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'KeyE') {
+        this.cableYankHeld = false;
+      }
+    });
+
     this.lastTime = 0;
     this.animate = this.animate.bind(this);
   }
@@ -87,6 +103,12 @@ export class SceneManager {
       rainAttr.setY(i, y);
     }
     rainAttr.needsUpdate = true;
+
+    // handle UPS cable yank QTE (hold E for 1.5 s)
+    if (this.cableYankHeld && performance.now() - this.cableYankStart > 1500) {
+      await this.serverRack.yankCable();
+      this.cableYankHeld = false;
+    }
 
     this.renderer.render(this.scene, this.camera);
     requestAnimationFrame(this.animate);
